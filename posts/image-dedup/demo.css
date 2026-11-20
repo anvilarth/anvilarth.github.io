@@ -1,0 +1,17 @@
+.content { max-width: 790px; margin: auto; padding: 32px 20px 64px; }
+.skip-link { position: absolute; left: 1rem; top: -4rem; }
+.skip-link:focus { top: 1rem; }
+.dedup-demo { margin: 1.5rem 0 2rem; padding: clamp(12px, 3vw, 24px); border: 1px solid var(--ll); border-radius: 14px; background: var(--card); }
+.dedup-map { position: relative; height: clamp(180px, 42vw, 300px); border: 1px solid var(--ll); border-radius: 8px; overflow: hidden; }
+.dedup-map svg { display: block; width: 100%; height: 100%; }
+.dedup-map circle { fill: var(--th); opacity: .46; }
+.dedup-map circle[data-highlight] { fill: #c56735; opacity: 1; cursor: pointer; }
+.dedup-map circle[data-active] { stroke: var(--t); stroke-width: 2; }
+.dedup-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.dedup-options button { min-height: 44px; background: var(--bg); color: var(--t); border: 1px solid var(--ll); border-radius: 5px; padding: 4px 12px; cursor: pointer; touch-action: manipulation; }
+.dedup-options button[aria-pressed=true] { border-color: currentColor; font-weight: bold; }
+.dedup-demo :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.dedup-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dedup-pair img { display: block; width: 100%; height: auto; aspect-ratio: 10/7; object-fit: contain; background: var(--bg); border-radius: 5px; }
+.dedup-pair p, .dedup-demo figcaption { color: var(--ts); font-size: .83rem; }
+.dedup-table { overflow-x: auto; }

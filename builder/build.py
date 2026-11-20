@@ -4,6 +4,8 @@ from pathlib import Path
 
 from . import build_publication, gen_sitemap
 from .paths import DIST, ROOT
+from .longread_enhance import enhance
+from .longread_template import START, apply_template
 
 POSTS = ROOT / 'posts'
 # A post folder publishes post.html as /<slug>.html, its Markdown mirrors as
@@ -55,6 +57,12 @@ def build(drafts: bool = False) -> None:
     for rel, source in files.items():
         target = DIST / rel
         target.parent.mkdir(parents=True, exist_ok=True)
+        if drafts and source.name == 'post.html' and (source.parent / 'DRAFT').exists():
+            page = source.read_text()
+            if START in page and source.parent.name not in build_publication.LOCALES:
+                lang = 'ru' if '<html lang="ru">' in page else 'en'
+                target.write_text(enhance(apply_template(page, source.parent.name), lang))
+                continue
         shutil.copy2(source, target)
     (DIST / 'llms-full.txt').write_text(llms_full(files))
     build_publication.write()
