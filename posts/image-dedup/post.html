@@ -39,20 +39,20 @@
 <div class="dedup-taxonomy" aria-label="Типы связей между изображениями">
   <p class="dedup-taxonomy-hint">Наведите курсор на тип связи или выберите его.</p>
   <div class="dedup-flow">
-    <div class="dedup-flow-question">Есть общий исходник?</div>
+    <div class="dedup-flow-question"><span>Сравниваем пару</span><strong>Есть общий исходник?</strong></div>
     <div class="dedup-flow-branches">
       <div class="dedup-flow-branch">
-        <span class="dedup-flow-answer">Да · тот же визуальный материал</span>
+        <span class="dedup-flow-answer">Да · материал общий</span>
         <div class="dedup-taxonomy-options">
-          <button type="button" aria-pressed="true" aria-controls="type-copy">Тот же кадр</button>
-          <button type="button" aria-pressed="false" aria-controls="type-crop">Кроп исходника</button>
-          <button type="button" aria-pressed="false" aria-controls="type-fragment">Вставка в коллаж</button>
+          <button type="button" aria-pressed="true" aria-controls="type-copy"><span>Весь кадр</span><strong>Тот же кадр</strong></button>
+          <button type="button" aria-pressed="false" aria-controls="type-crop"><span>Часть кадра</span><strong>Кроп исходника</strong></button>
+          <button type="button" aria-pressed="false" aria-controls="type-fragment"><span>Один из фрагментов</span><strong>Вставка в коллаж</strong></button>
         </div>
       </div>
       <div class="dedup-flow-branch">
-        <span class="dedup-flow-answer">Нет</span>
+        <span class="dedup-flow-answer">Нет · отдельная съёмка</span>
         <div class="dedup-taxonomy-options">
-          <button type="button" aria-pressed="false" aria-controls="type-scene">Другой кадр</button>
+          <button type="button" aria-pressed="false" aria-controls="type-scene"><span>Та же сцена</span><strong>Другой кадр</strong></button>
         </div>
       </div>
     </div>
