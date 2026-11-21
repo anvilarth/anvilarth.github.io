@@ -36,6 +36,21 @@
 
 <section class="ch" aria-labelledby="copies">
 <h2 id="copies">Что считать копией</h2>
+<div class="dedup-taxonomy" aria-label="Типы связей между изображениями">
+  <p class="dedup-taxonomy-hint">Наведите курсор на тип связи или выберите его.</p>
+  <div class="dedup-taxonomy-options">
+    <button type="button" aria-pressed="true" aria-controls="type-copy">Тот же кадр</button>
+    <button type="button" aria-pressed="false" aria-controls="type-crop">Кроп исходника</button>
+    <button type="button" aria-pressed="false" aria-controls="type-fragment">Вставка в коллаж</button>
+    <button type="button" aria-pressed="false" aria-controls="type-scene">Другой кадр</button>
+  </div>
+  <div class="dedup-taxonomy-explanation" aria-live="polite">
+    <p id="type-copy"><strong>Один кадр, две версии.</strong> После JPEG, ресайза или добавления рамки содержимое происходит из одного фото. Такие версии можно свернуть в одну группу.</p>
+    <p id="type-crop" hidden><strong>Один кадр, разная площадь.</strong> Кроп показывает только часть исходника. Сопоставление может быть уверенным даже при малом перекрытии со стороны оригинала.</p>
+    <p id="type-fragment" hidden><strong>Общий фрагмент, несколько исходников.</strong> Если в коллаж вошли кадры A и B, отмечаем обе вставки. Сами A и B при этом сохраняем в разных группах.</p>
+    <p id="type-scene" hidden><strong>Та же сцена, новая съёмка.</strong> Кадры могут совпадать по объектам и ракурсу. Для строгого дедупа это разные изображения, которые нужно сохранить.</p>
+  </div>
+</div>
 <h3>Один кадр после правки</h3>
 <p>После JPEG перед нами тот же кадр. В сильном кропе осталось 6,6% исходной площади. SSCD всё равно поставила исходник на первое место, но дала ему балл 0,230.</p>
 <h3>Другой кадр той же сцены</h3>

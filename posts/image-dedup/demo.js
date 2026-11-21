@@ -49,3 +49,32 @@ setupMap().catch(() => {
   map.textContent = 'Карту не удалось загрузить.';
   options.forEach(button => { button.disabled = true; });
 });
+
+const taxonomy = document.querySelector('.dedup-taxonomy');
+const taxonomyButtons = Array.from(taxonomy.querySelectorAll('button'));
+let selectedType = taxonomyButtons[0];
+
+function showType(activeButton) {
+  for (const button of taxonomyButtons) {
+    button.toggleAttribute('data-active', button === activeButton);
+    document.getElementById(button.getAttribute('aria-controls')).hidden = button !== activeButton;
+  }
+}
+
+for (const button of taxonomyButtons) {
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') showType(button);
+  });
+  button.addEventListener('focus', () => showType(button));
+  button.addEventListener('click', () => {
+    selectedType.setAttribute('aria-pressed', 'false');
+    selectedType = button;
+    selectedType.setAttribute('aria-pressed', 'true');
+    showType(button);
+  });
+}
+taxonomy.addEventListener('pointerleave', () => showType(selectedType));
+taxonomy.addEventListener('focusout', event => {
+  if (!taxonomy.contains(event.relatedTarget)) showType(selectedType);
+});
+showType(selectedType);
