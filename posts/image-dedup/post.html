@@ -2,24 +2,30 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#f7f4ee">
+<script>(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=(q==="dark"||q==="light")?q:localStorage.getItem("theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Когда две картинки — одна и та же?</title>
-<meta name="description" content="Поиск копий изображений на примерах. Кропы, сложные негативы, пайплайн и обучение компактного дескриптора.">
+<title>Когда две картинки — одна и&nbsp;та&nbsp;же?</title>
+<meta name="description" content="Поиск копий, правок и&nbsp;объектов внутри сцен: каскад SSCD с&nbsp;геометрией (96,30% на&nbsp;112&nbsp;срезах и&nbsp;98,99% на&nbsp;активных 100), двухслойный ObjectDatabase с&nbsp;int8 и&nbsp;H3, гонка 11&nbsp;энкодеров 2025–2026 и&nbsp;механика сбоев моделей.">
 <link rel="preload" href="/fonts/literata-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <!-- shared-longread-template -->
 <!-- /shared-longread-template -->
-<link rel="stylesheet" href="/assets/image-dedup/demo.css">
+<link rel="stylesheet" href="/assets/image-dedup/demo.css?v=3">
 <script src="/assets/image-dedup/demo.js" defer></script>
 </head>
 <body>
-<a href="#article" class="skip-link">К статье</a>
+<div class="bg-gradient" aria-hidden="true"></div>
+<div class="post-nav"><div class="post-nav-inner"><a href="/" class="nav-logo"><svg class="mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><circle cx="8" cy="14" r="3" opacity=".26"/><circle cx="11" cy="33" r="3" opacity=".26"/><circle cx="8" cy="50" r="3" opacity=".26"/><circle cx="23" cy="18" r="3.5" opacity=".5"/><circle cx="25" cy="34" r="3.5" opacity=".5"/><circle cx="22" cy="48" r="3.5" opacity=".5"/><circle cx="38" cy="16" r="4" opacity=".78"/><circle cx="37" cy="32" r="4" opacity=".78"/><circle cx="38" cy="48" r="4" opacity=".78"/><rect x="49" y="9" width="8" height="46" rx="4"/></svg>andrei<span>filatov</span></a><div class="nav-links"><a href="projects.html">Проекты</a><a href="blog.html" aria-current="page">Блог</a><div class="lang-switch" hidden><button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button><button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button></div><button class="theme-btn" id="theme-btn" aria-label="Переключить тему" title="Переключить тему"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button></div></div></div>
+
+<a href="#article" class="skip-link">К&nbsp;статье</a>
 <main id="article" class="content">
 <p><a href="/blog.html">Все статьи</a></p>
-<header><h1>Когда две картинки — одна и та же?</h1></header>
-<p>Обрезанная фотография может быть копией, хотя почти не похожа на оригинал. Два снимка одной сцены могут выглядеть почти одинаково, хотя это разные кадры. Откройте примеры и посмотрите, как их ранжирует модель поиска копий.</p>
+<header><h1>Когда две картинки — одна и&nbsp;та&nbsp;же?</h1></header>
+<p>Обрезанная фотография может быть копией, хотя почти не&nbsp;похожа на&nbsp;оригинал. Два снимка одной сцены могут выглядеть почти одинаково, хотя это разные кадры. Откройте примеры ниже и&nbsp;посмотрите, как их&nbsp;ранжирует дескриптор копий&nbsp;— а&nbsp;дальше разберём всю конструкцию целиком: как каскад с&nbsp;геометрией доходит до&nbsp;96,30% точных ответов на&nbsp;112&nbsp;срезах (и&nbsp;98,99% на&nbsp;100&nbsp;активных), как из&nbsp;индекса регионов вырастает двухслойная база объектов и&nbsp;сцен для редактирования, что показал замер 11&nbsp;энкодеров 2025–2026&nbsp;годов и&nbsp;почему ни&nbsp;одна нейросеть не&nbsp;закрывает задачу в&nbsp;одиночку.</p>
+
 <figure class="dedup-demo" aria-labelledby="map-title">
   <h2 id="map-title">Карта изображений</h2>
-  <p>Каждая точка — изображение. Выберите выделенную точку или откройте один из трёх примеров.</p>
+  <p>Каждая точка — изображение. Выберите выделенную точку или откройте один из&nbsp;трёх примеров.</p>
   <div id="dedup-map" class="dedup-map" role="group" aria-label="Карта эмбеддингов SSCD"></div>
   <div class="dedup-options" aria-label="Примеры">
     <button type="button" data-case="q00004" aria-pressed="true">JPEG-копия</button>
@@ -31,113 +37,638 @@
     <div><img id="dedup-match" src="/assets/image-dedup/coco_000000462614.jpg" width="400" height="280" alt="Найденное изображение"><p id="dedup-label">Первый результат SSCD</p></div>
   </div>
   <p id="dedup-detail" aria-live="polite">После сжатия JPEG найден исходник. Балл сходства — 0,940.</p>
-  <figcaption>t-SNE показывает расположение небольшой подвыборки эмбеддингов SSCD. Для поиска используются исходные векторы, а баллы взяты из прогона по полной галерее.</figcaption>
+  <figcaption>t-SNE показывает расположение небольшой подвыборки эмбеддингов SSCD. Для поиска используются исходные векторы, а&nbsp;баллы взяты из&nbsp;прогона по&nbsp;полной галерее.</figcaption>
 </figure>
 
 <section class="ch" aria-labelledby="copies">
 <h2 id="copies">Что считать копией</h2>
 <div class="dedup-taxonomy" aria-label="Типы связей между изображениями">
-  <p class="dedup-taxonomy-hint">Наведите курсор на тип связи или выберите его.</p>
+  <p class="dedup-taxonomy-hint">Наведите курсор на&nbsp;тип связи или выберите его.</p>
   <div class="dedup-flow">
     <div class="dedup-flow-question"><span>Сравниваем пару</span><strong>Есть общий исходник?</strong></div>
     <div class="dedup-flow-branches">
       <div class="dedup-flow-branch">
         <span class="dedup-flow-answer">Да · материал общий</span>
         <div class="dedup-taxonomy-options">
-          <button type="button" aria-pressed="true" aria-controls="type-copy"><span>Весь кадр</span><strong>Тот же кадр</strong></button>
+          <button type="button" aria-pressed="true" aria-controls="type-copy"><span>Весь кадр</span><strong>Тот&nbsp;же кадр</strong></button>
           <button type="button" aria-pressed="false" aria-controls="type-crop"><span>Часть кадра</span><strong>Кроп исходника</strong></button>
-          <button type="button" aria-pressed="false" aria-controls="type-fragment"><span>Один из фрагментов</span><strong>Вставка в коллаж</strong></button>
+          <button type="button" aria-pressed="false" aria-controls="type-fragment"><span>Один из&nbsp;фрагментов</span><strong>Вставка в&nbsp;коллаж</strong></button>
         </div>
       </div>
       <div class="dedup-flow-branch">
         <span class="dedup-flow-answer">Нет · отдельная съёмка</span>
         <div class="dedup-taxonomy-options">
-          <button type="button" aria-pressed="false" aria-controls="type-scene"><span>Та же сцена</span><strong>Другой кадр</strong></button>
+          <button type="button" aria-pressed="false" aria-controls="type-scene"><span>Та&nbsp;же сцена</span><strong>Другой кадр</strong></button>
         </div>
       </div>
     </div>
   </div>
   <div class="dedup-taxonomy-explanation" aria-live="polite">
-    <p id="type-copy"><strong>Один кадр, две версии.</strong> После JPEG, ресайза или добавления рамки содержимое происходит из одного фото. Такие версии можно свернуть в одну группу.</p>
-    <p id="type-crop" hidden><strong>Один кадр, разная площадь.</strong> Кроп показывает только часть исходника. Сопоставление может быть уверенным даже при малом перекрытии со стороны оригинала.</p>
-    <p id="type-fragment" hidden><strong>Общий фрагмент, несколько исходников.</strong> Если в коллаж вошли кадры A и B, отмечаем обе вставки. Сами A и B при этом сохраняем в разных группах.</p>
-    <p id="type-scene" hidden><strong>Та же сцена, новая съёмка.</strong> Кадры могут совпадать по объектам и ракурсу. Для строгого дедупа это разные изображения, которые нужно сохранить.</p>
+    <p id="type-copy"><strong>Один кадр, две версии.</strong> После JPEG, ресайза или добавления рамки содержимое происходит из&nbsp;одного фото. Такие версии можно свернуть в&nbsp;одну группу.</p>
+    <p id="type-crop" hidden><strong>Один кадр, разная площадь.</strong> Кроп показывает только часть исходника. Сопоставление может быть уверенным даже при малом перекрытии со&nbsp;стороны оригинала.</p>
+    <p id="type-fragment" hidden><strong>Общий фрагмент, несколько исходников.</strong> Если в&nbsp;коллаж вошли кадры A&nbsp;и&nbsp;B, отмечаем обе вставки. Сами A&nbsp;и&nbsp;B при этом сохраняем в&nbsp;разных группах.</p>
+    <p id="type-scene" hidden><strong>Та&nbsp;же сцена, новая съёмка.</strong> Кадры могут совпадать по&nbsp;объектам и&nbsp;ракурсу. Для строгого дедупа это разные изображения, которые нужно сохранить.</p>
   </div>
 </div>
 <h3>Один кадр после правки</h3>
-<p>После JPEG перед нами тот же кадр. В сильном кропе осталось 6,6% исходной площади. SSCD всё равно поставила исходник на первое место, но дала ему балл 0,230.</p>
-<h3>Другой кадр той же сцены</h3>
-<p>Похожий кадр получил 0,959, хотя копии для этого запроса в галерее нет. Один порог по этому баллу не разделит эти две пары. Если принять кроп, похожий кадр тоже пройдёт. Если отклонить похожий кадр, потеряем и кроп. На этой ошибке видна разница между поиском кандидата и проверкой совпадения.</p>
+<p>После JPEG перед нами тот&nbsp;же кадр. В&nbsp;сильном кропе осталось 6,6% исходной площади. SSCD всё равно поставила исходник на&nbsp;первое место, но&nbsp;дала ему балл 0,230.</p>
+<h3>Другой кадр той&nbsp;же сцены</h3>
+<p>Похожий кадр получил 0,959, хотя копии для этого запроса в&nbsp;галерее нет. Один порог по&nbsp;этому баллу не&nbsp;разделит две пары: если принять кроп, пройдёт и&nbsp;чужой кадр; если отсечь чужой кадр, потеряем кроп. На&nbsp;этом конфликте и&nbsp;расходятся две разные операции&nbsp;— поиск кандидата и&nbsp;подтверждение совпадения.</p>
 <h3>Частичное совпадение</h3>
-<p>С коллажем появляется ещё одна граница. В нём могут быть части двух разных снимков. Обе связи с исходниками верны, но из них не следует, что исходники надо объединять. Для частичной копии полезно хранить совпавшую область и направление связи.</p>
+<p>С&nbsp;коллажем появляется ещё одна граница. В&nbsp;нём могут лежать фрагменты двух разных снимков: обе связи с&nbsp;исходниками верны, но&nbsp;из&nbsp;них не&nbsp;следует, что сами исходники нужно склеить. Поэтому ответом на&nbsp;запрос должно быть множество кластеров-источников, а&nbsp;не&nbsp;одна ближайшая картинка.</p>
 </section>
 
 <section class="ch" aria-labelledby="pipeline">
-<h2 id="pipeline">Как собрать пайплайн</h2>
-<h3>Поиск кандидатов</h3>
-<p>Перцептивный хеш сжимает картинку до короткого отпечатка. Он подходит как дешёвая базовая линия для перекодирования и ресайза. Когда от исходника остаётся маленький фрагмент, глобальный отпечаток описывает уже другую картинку. SSCD обучается сближать представления аугментированных копий и позволяет искать по индексу векторов. Для коллажей и сильных кропов можно дополнительно искать по отдельным областям.</p>
-<h3>Локальная проверка пары</h3>
-<p>SIFT находит локальные точки на обеих картинках. По их соответствиям можно оценить преобразование и проверить, какая область действительно выравнивается. Счётчик совпадений нуждается в контексте: точки могут скопиться на одном логотипе. Полезно сравнить площадь покрытия с обеих сторон. В CopyNCE похожую идею используют при обучении. Синтетические правки сохраняют происхождение пикселей, а лосс учит сопоставлять патчи по доле перекрытия.</p>
-<h3>Порог и сборка групп</h3>
-<p>У порога нужна проверка на запросах без пары и на других кадрах той же сцены. Подтверждённые полные копии можно объединить. Для совпадения отдельных областей лучше хранить связь между изображениями. Иначе один коллаж может соединить две разные группы.</p>
-<p>Это схема каскада. Результаты ниже измеряют стадию поиска дескриптором. Они не измеряют вклад второго этапа с геометрией.</p>
+<h2 id="pipeline">От&nbsp;дескриптора к&nbsp;каскаду</h2>
+<p>У&nbsp;поиска копий три независимые ошибки, и&nbsp;их&nbsp;приходится измерять раздельно: потеря копии при отборе кандидатов, неполный ответ на&nbsp;коллаже и&nbsp;ложное слияние запроса без пары. Ни&nbsp;один глобальный вектор не&nbsp;удерживает все три сразу&nbsp;— поэтому система строится как каскад: сначала быстрый отбор, затем дешёвые ветки под конкретные типы правок и&nbsp;только в&nbsp;спорных случаях плотная геометрия и&nbsp;попиксельная проверка.</p>
+
+<h3>База: SSCD и&nbsp;фоновая нормализация</h3>
+<p>Перцептивный хеш <code>dHash</code> сжимает картинку в&nbsp;64&nbsp;бита и&nbsp;почти бесплатен на&nbsp;перекодировании, но&nbsp;мгновенно рассыпается при кропе или рамке. SSCD обучен сближать аугментированные копии, однако у&nbsp;плоских иконок, документов, графиков и&nbsp;кадров с&nbsp;интерфейсом сырой косинус завышен сразу ко&nbsp;многим картинкам галереи (эффект хабности). Вычитание среднего сходства по&nbsp;рангам 3–9 (фоновая нормализация, <code>+BG</code>) снимает этот сдвиг без переобучения модели: на&nbsp;тесте из&nbsp;8&nbsp;594&nbsp;запросов доля точных ответов вырастает с&nbsp;76,3% до&nbsp;87,3%, точность (precision) подскакивает с&nbsp;19,6% до&nbsp;96,8%, а&nbsp;ложные слияния падают почти в&nbsp;три раза&nbsp;— с&nbsp;226 до&nbsp;78.</p>
+
+<h3>Специализированные ветки и&nbsp;геометрия</h3>
+<p>Дальше подключаются узкие ветки, каждая под свой класс сбоев:</p>
+<ul>
+<li><b>Лица, скетчи и&nbsp;миниатюры.</b> Для маленьких кадров с&nbsp;уже найденным фоном ветка лиц (YuNet + SFace + корреляция градиентов лица, плюс опциональный SCRFD + ArcFace) ловит вклеенного второго человека. Для карандашных набросков работает дескриптор ориентаций градиентов (8×8&nbsp;ячеек, 9&nbsp;бинов) вместе с&nbsp;долей серых пикселей, а&nbsp;для жёстко пережатых миниатюр&nbsp;— <code>dHash</code>.</li>
+<li><b>Плотный матчер MatchAnything-ELoFTR + MAGSAC.</b> Если ответ всё ещё пуст, матчер сопоставляет запрос с&nbsp;топ-кандидатами SSCD и&nbsp;градиентов. Он&nbsp;вытягивает перенос стиля, сильную перспективу и&nbsp;наброски там, где SIFT теряет ключевые точки. Для HDR и&nbsp;брекетинга (два снимка одной сцены с&nbsp;разной экспозицией) второй источник проходит только через жёсткий гейт: медианная ошибка репроекции ≤&nbsp;0,02&nbsp;px (отсекает параллакс стереопар), совпадение ориентаций градиентов ≥&nbsp;0,7, покрытие инлаерами ≥&nbsp;0,3 и&nbsp;перекрытие ≥&nbsp;0,95.</li>
+<li><b>Коллажи и&nbsp;вычитание исходника (<code>residual</code>).</b> Гильотинная нарезка ищет прямые сквозные швы между панелями и&nbsp;проверяет каждую панель отдельно. Если найден один исходник, каскад выравнивает его по&nbsp;гомографии, вычитает из&nbsp;запроса и&nbsp;ищет оставшийся «островок» пикселей&nbsp;— так находятся вставки и&nbsp;вырезанные объекты на&nbsp;чужом фоне.</li>
+<li><b>Проверка деталей (<code>detail</code>).</b> Когда в&nbsp;ответе оказалось несколько кластеров (типичная беда шаблонных графиков, иконок и&nbsp;логотипов), каждый кандидат выравнивается к&nbsp;запросу. Если один кластер объясняет ≥&nbsp;92% пикселей, а&nbsp;соседи заметно хуже, лишние близнецы отбрасываются. На&nbsp;тесте это исправило 49&nbsp;ответов без единой регрессии.</li>
+</ul>
+
+<h3>Регионы и&nbsp;пиксельная точность (<code>sscd_objects</code>)</h3>
+<p>Когда глобальный поиск всё ещё не&nbsp;уверен или в&nbsp;остатке после вычитания лежит вклеенный фрагмент, подключается 51-регионный индекс SSCD (полный кадр + 5&nbsp;окон по&nbsp;70% + 9&nbsp;по&nbsp;45% + 36&nbsp;по&nbsp;25%) и&nbsp;пиксельные проверки на&nbsp;нормализованной кросс-корреляции (NCC) по&nbsp;32&nbsp;масштабам с&nbsp;подгонкой цветового сдвига:</p>
+<ul>
+<li><b>Exact crop и&nbsp;sibling prune.</b> Мелкие точные кропы и&nbsp;панели графиков, где не&nbsp;хватает ключевых точек, подтверждаются по&nbsp;NCC и&nbsp;цветовому остатку: ошибки на&nbsp;срезе 9%-кропов упали с&nbsp;16 до&nbsp;0 (80/80 на&nbsp;тесте).</li>
+<li><b>Вставленные объекты под маской (<code>pasted</code>).</b> Если исходник объясняет фон вокруг фрагмента, а&nbsp;внутри лежат новые текстурные пиксели, кандидат проверяется по&nbsp;доле объяснённых пикселей&nbsp;— при провале всей рамки объект вырезается плотно и&nbsp;перепроверяется под маской.</li>
+<li><b>Обратный поиск (<code>reverse</code>) и&nbsp;<code>empty detail</code>.</b> Для миниатюры внутри большого скриншота ищем не&nbsp;запрос в&nbsp;галерее, а&nbsp;картинку галереи внутри запроса; для пустых ответов на&nbsp;шаблонных слайдах проверяем, не&nbsp;объясняет&nbsp;ли один из&nbsp;топ-3 кластеров ≥&nbsp;97% пикселей.</li>
+</ul>
 </section>
 
 <section class="ch" aria-labelledby="benchmark">
-<h2 id="benchmark">Как устроен бенчмарк</h2>
-<h3>Галерея и три вида запросов</h3>
-<p>В галерее bench/v1 было 4&nbsp;500 изображений. Часть запросов — правки картинок из галереи, поэтому для них известен исходник. Другая часть — картинки без пары. Отдельно проверяем запросы, для которых в галерее есть другой кадр той же сцены. Там модель должна отклонить визуально близкого кандидата.</p>
-<h3>Что измеряем</h3>
-<p>R@1 показывает, как часто исходник стоит первым. uAP оценивает ранжирование пар по баллу. Для решения о копии дополнительно измеряем полноту на тесте при пороге, выбранном на dev для точности 90%. Исходники между dev и test разделяли.</p>
+<h2 id="benchmark">Матрица 112&nbsp;срезов: где каскад идеален, а&nbsp;где падает</h2>
+<p>Полный бенчмарк (<code>report.json</code>, замороженная ревизия индекса <code>sha256:09814727…</code>) включает 4&nbsp;317&nbsp;кадров в&nbsp;галерее (3&nbsp;303&nbsp;кластера-источника) и&nbsp;12&nbsp;388&nbsp;запросов&nbsp;— 3&nbsp;794&nbsp;в&nbsp;dev и&nbsp;8&nbsp;594&nbsp;в&nbsp;test&nbsp;— разбитых на&nbsp;112&nbsp;срезов: 100&nbsp;активных и&nbsp;12&nbsp;запаркованных (отложенных доменов), включая 781&nbsp;запрос без пары и&nbsp;976&nbsp;многоисточниковых композитов. Все пороги подбирались строго на&nbsp;dev с&nbsp;правилом «ноль сломанных ответов»; test прогонялся после заморозки.</p>
+<p>Главная метрика&nbsp;— <b>exact-set accuracy</b>: ответ засчитывается, только когда возвращённое множество кластеров-источников точно совпадает с&nbsp;эталоном (включая пустое множество <code>[]</code> для запросов без копии).</p>
+
+<div class="dedup-kpi-row" aria-label="Ключевые показатели каскада на 112 срезах">
+  <div class="dedup-kpi">
+    <span class="dedup-kpi-label">Активные 100&nbsp;срезов (test)</span>
+    <span class="dedup-kpi-val"><em>98,99%</em></span>
+    <span class="dedup-kpi-sub">7&nbsp;615 из&nbsp;7&nbsp;693 · всего 78&nbsp;ошибок</span>
+  </div>
+  <div class="dedup-kpi">
+    <span class="dedup-kpi-label">Паркованные 12&nbsp;срезов (test)</span>
+    <span class="dedup-kpi-val">73,36%</span>
+    <span class="dedup-kpi-sub">661 из&nbsp;901 · 240&nbsp;ошибок (75,5% всех сбоев)</span>
+  </div>
+  <div class="dedup-kpi">
+    <span class="dedup-kpi-label">Идеальные срезы</span>
+    <span class="dedup-kpi-val"><em>75 / 112</em></span>
+    <span class="dedup-kpi-sub">100,0% на&nbsp;test (74/112 и&nbsp;на&nbsp;dev, и&nbsp;на&nbsp;test)</span>
+  </div>
+</div>
+
+<figure class="dedup-fig">
+  <svg viewBox="0 0 740 316" role="img" aria-label="Эволюция точности каскада от 63,8% до 96,30% и распределение точности по 6 семействам задач">
+    <text x="12" y="20" class="svg-mono" font-size="11">ЭВОЛЮЦИЯ КАСКАДА (8 594 TEST-ЗАПРОСОВ, REPORT.JSON)</text>
+    <g transform="translate(12,32)">
+      <text x="0" y="13" class="svg-muted" font-size="12">dHash (64 бита)</text>
+      <rect x="172" y="2" width="480" height="14" rx="3" class="svg-bar-base"/>
+      <rect x="172" y="2" width="306" height="14" rx="3" class="svg-bar-muted"/>
+      <text x="662" y="13" class="svg-mono" font-size="12">63,8%</text>
+
+      <text x="0" y="35" class="svg-muted" font-size="12">SSCD (сырой)</text>
+      <rect x="172" y="24" width="480" height="14" rx="3" class="svg-bar-base"/>
+      <rect x="172" y="24" width="366" height="14" rx="3" class="svg-bar-muted"/>
+      <text x="662" y="35" class="svg-mono" font-size="12">76,3%</text>
+
+      <text x="0" y="57" class="svg-muted" font-size="12">SSCD + фон (+BG)</text>
+      <rect x="172" y="46" width="480" height="14" rx="3" class="svg-bar-base"/>
+      <rect x="172" y="46" width="419" height="14" rx="3" class="svg-bar-muted"/>
+      <text x="662" y="57" class="svg-mono" font-size="12">87,3%</text>
+
+      <text x="0" y="79" class="svg-muted" font-size="12">+ лица, скетчи, dHash</text>
+      <rect x="172" y="68" width="480" height="14" rx="3" class="svg-bar-base"/>
+      <rect x="172" y="68" width="434" height="14" rx="3" class="svg-bar-muted"/>
+      <text x="662" y="79" class="svg-mono" font-size="12">90,5%</text>
+
+      <text x="0" y="101" class="svg-muted" font-size="12">sscd_full (+ геометрия)</text>
+      <rect x="172" y="90" width="480" height="14" rx="3" class="svg-bar-base"/>
+      <rect x="172" y="90" width="453" height="14" rx="3" class="svg-bar-muted"/>
+      <text x="662" y="101" class="svg-mono" font-size="12">94,3%</text>
+
+      <text x="0" y="123" class="svg-ink" font-size="12" font-weight="600">sscd_objects (все 112)</text>
+      <rect x="172" y="112" width="480" height="14" rx="3" class="svg-bar-base"/>
+      <rect x="172" y="112" width="462" height="14" rx="3" class="svg-bar-accent"/>
+      <text x="662" y="123" class="svg-accent" font-size="12" font-weight="600">96,30%</text>
+
+      <text x="0" y="145" class="svg-ink" font-size="12" font-weight="600">sscd_objects (актив. 100)</text>
+      <rect x="172" y="134" width="480" height="14" rx="3" class="svg-bar-base"/>
+      <rect x="172" y="134" width="475" height="14" rx="3" class="svg-bar-accent"/>
+      <text x="662" y="145" class="svg-accent" font-size="12" font-weight="600">98,99%</text>
+    </g>
+
+    <line x1="12" y1="198" x2="728" y2="198" class="svg-line"/>
+    <text x="12" y="218" class="svg-mono" font-size="11">КОНЦЕНТРАЦИЯ 318 ОШИБОК НА TEST (EDITING_AUDIT.JSON)</text>
+
+    <g transform="translate(12,230)">
+      <rect x="0" y="0" width="175" height="32" rx="4" class="svg-box"/>
+      <text x="10" y="15" class="svg-ink" font-size="11.5" font-weight="600">Активные 100: 78 ошибок (24,5%)</text>
+      <text x="10" y="27" class="svg-mono" font-size="9.5">gen-bg 13 · double_jpeg 8 · thumb 7</text>
+
+      <rect x="181" y="0" width="535" height="32" rx="4" class="svg-box-accent"/>
+      <text x="193" y="15" class="svg-ink" font-size="11.5" font-weight="600">Паркованные 12: 240 ошибок (75,5% всех сбоев · 86/95 ложных слияний)</text>
+      <text x="193" y="27" class="svg-mono" font-size="9.5">paper_photo 72 · шаблоны *_other 84 · quarter_jpeg 29 · face_pix 24 · mixup 22</text>
+
+      <text x="0" y="54" class="svg-muted" font-size="11">Три четверти всех ошибок каскада лежат в 12 отложенных доменах, а 90,5% ложных слияний — в 5 срезах одинаковых шаблонов.</text>
+    </g>
+  </svg>
+  <figcaption>Рост exact-set accuracy по&nbsp;этапам каскада и&nbsp;резкая асимметрия ошибок между 100&nbsp;активными и&nbsp;12&nbsp;запаркованными срезами (<code>report.json</code>, <code>editing_audit.json</code>).</figcaption>
+</figure>
+
+<div class="dedup-table" tabindex="0" role="region" aria-label="Эволюция точности каскада на 8 594 тестовых запросах">
+<table><thead><tr><th>Этап каскада</th><th>Dev exact</th><th>Test exact</th><th>Пропуски</th><th>Частичные</th><th>Ложные слияния</th></tr></thead>
+<tbody>
+<tr><td><code>dHash</code> (64&nbsp;бита)</td><td>64,50%</td><td>63,79% (5&nbsp;482)</td><td>2&nbsp;722</td><td>183</td><td>75</td></tr>
+<tr><td><code>SSCD</code> (сырой)</td><td>76,67%</td><td>76,29% (6&nbsp;556)</td><td>648</td><td>442</td><td>226</td></tr>
+<tr><td><code>SSCD</code> + фоновая нормализация</td><td>87,88%</td><td>87,34% (7&nbsp;506)</td><td>488</td><td>393</td><td>78</td></tr>
+<tr><td>+ лица, скетчи, <code>dHash</code></td><td>91,38%</td><td>90,46% (7&nbsp;774)</td><td>239</td><td>360</td><td>90</td></tr>
+<tr><td><code>sscd_full</code> (+ геометрия, HDR, коллажи, <code>residual</code>, <code>detail</code>)</td><td>94,78%</td><td>94,30% (8&nbsp;104)</td><td>163</td><td>150</td><td>93</td></tr>
+<tr><td><b><code>sscd_objects</code> (+ регионы, exact crop, ArcFace, <code>pasted</code>, <code>reverse</code>)</b></td><td><b>96,71%</b></td><td><b>96,30% (8&nbsp;276)</b></td><td><b>132</b></td><td><b>39</b></td><td><b>95</b></td></tr>
+</tbody></table>
+</div>
+<p class="dedup-source-note">Источник: report.json (3&nbsp;794 dev / 8&nbsp;594 test, все 112&nbsp;срезов; в&nbsp;ошибки также входят 29&nbsp;extra и&nbsp;23&nbsp;wrong на&nbsp;итоговом прогоне).</p>
+
+<h3>Покрытие 6&nbsp;семейств копий и&nbsp;редактирования</h3>
+<p>Среднее по&nbsp;112&nbsp;срезам скрывает разницу между задачами. Если сгруппировать все 112&nbsp;срезов в&nbsp;6&nbsp;семейств, сразу видно, где каскад уже закрывает задачу на&nbsp;99%+, а&nbsp;где упирается в&nbsp;потолок:</p>
+
+<div class="dedup-table" tabindex="0" role="region" aria-label="Матрица покрытия 112 срезов копий и редактирования по 6 семействам">
+<table><thead><tr><th>Семейство задач</th><th>Срезы (парк.)</th><th>Dev exact</th><th>Test exact</th><th>Ошибки test (m/p/e/w/fm)</th><th>Прогрессия test (dHash → SSCD → +BG → full → obj)</th></tr></thead>
+<tbody>
+<tr><td><b>1. Точные и&nbsp;близкие копии</b> (форматы, JPEG, репосты, съёмка)</td><td>38&nbsp;(2)</td><td>1&nbsp;243/1&nbsp;284 (96,8%)</td><td>2&nbsp;810/2&nbsp;926 (96,0%)</td><td>116 (94/0/5/16/1)</td><td>80,9 → 80,5 → 90,3 → 95,9 → <b>96,0%</b></td></tr>
+<tr><td><b>2. Геометрия и&nbsp;оверлеи</b> (кропы 9–81%, флип, поворот, UI, рамки)</td><td>19&nbsp;(0)</td><td>684/684 (100,0%)</td><td>1&nbsp;516/1&nbsp;520 (99,7%)</td><td>4 (0/0/0/0/4)</td><td>39,9 → 96,6 → 98,6 → 98,7 → <b>99,7%</b></td></tr>
+<tr><td><b>3. Внешний вид и&nbsp;стиль</b> (цвет, размытие, шум, скетч, neural style)</td><td>20&nbsp;(1)</td><td>709/715 (99,2%)</td><td>1&nbsp;561/1&nbsp;578 (98,9%)</td><td>17 (4/0/5/5/3)</td><td>87,8 → 81,5 → 88,0 → 98,9 → <b>98,9%</b></td></tr>
+<tr><td><b>4. Семантические и&nbsp;генеративные правки</b> (gen-bg, img2img, inpaint, люди)</td><td>15&nbsp;(1)</td><td>462/483 (95,7%)</td><td>1&nbsp;013/1&nbsp;065 (95,1%)</td><td>52 (28/16/6/1/1)</td><td>53,2 → 57,6 → 77,6 → 85,7 → <b>95,1%</b></td></tr>
+<tr><td><b>5. Композиты и&nbsp;скриншоты</b> (коллажи 2/4, inset, CutMix/MixUp, HDR)</td><td>12&nbsp;(3)</td><td>374/383 (97,7%)</td><td>903/947 (95,3%)</td><td>44 (5/23/13/1/2)</td><td>11,7 → 59,7 → 70,1 → 89,8 → <b>95,3%</b></td></tr>
+<tr><td><b>6. Трудные негативы и&nbsp;серии съёмки</b> (шаблоны <code>*_other</code> + burst/stereo)</td><td>8&nbsp;(5)</td><td>197/245 (80,4%)</td><td>473/558 (84,8%)</td><td>85 (1/0/0/0/84)</td><td>79,8 → 48,0 → 87,1 → 85,1 → <b>84,8%</b></td></tr>
+<tr><td><b>Итого: активные 100&nbsp;срезов</b></td><td>100&nbsp;(0)</td><td><b>3&nbsp;395/3&nbsp;413 (99,47%)</b></td><td><b>7&nbsp;615/7&nbsp;693 (98,99%)</b></td><td><b>78</b> (18/16/24/11/9)</td><td>—</td></tr>
+<tr><td><b>Итого: паркованные 12&nbsp;срезов</b></td><td>12&nbsp;(12)</td><td>274/381 (71,92%)</td><td>661/901 (73,36%)</td><td><b>240</b> (114/23/5/12/86)</td><td>—</td></tr>
+</tbody></table>
+</div>
+<p class="dedup-source-note">Источник: report.json и&nbsp;editing_audit.json. Типы ошибок: m&nbsp;— miss, p&nbsp;— partial, e&nbsp;— extra, w&nbsp;— wrong, fm&nbsp;— false_merge.</p>
+
+<p>Две важные оговорки о&nbsp;разметке, чтобы цифры не&nbsp;вводили в&nbsp;заблуждение. Во-первых, срез <code>18.pixelate</code> исторически числится в&nbsp;паркованных, хотя <code>sscd_objects</code> уже проходит его на&nbsp;<b>100%</b> (36/36&nbsp;dev, 80/80&nbsp;test). Во-вторых, серийные кадры <code>burst.other_exposure</code> (68/68), <code>stereo.other_exposure</code> (78/78) и&nbsp;<code>bracket.other_exposure</code> (61/62) в&nbsp;этом бенчмарке объединены в&nbsp;общие кластеры съёмки (<code>neg = 0</code>), а&nbsp;все 500&nbsp;чистых негативов лежат в&nbsp;пяти паркованных срезах <code>domain.*_other</code> (84&nbsp;ложных слияния на&nbsp;test: <code>document_other</code> 35, <code>icon_other</code> 17, <code>chart_other</code> 17, <code>logo_other</code> 11, <code>slide_other</code> 4). Среди 100&nbsp;активных срезов тройка главных остатков&nbsp;— генеративная замена фона <code>34.generated_background</code> (59/72, 13&nbsp;частичных), двойной жёсткий JPEG <code>09.double_jpeg</code> (72/80) и&nbsp;миниатюры внутри скриншота <code>screenshot.thumbnail_jpeg</code> (60/67).</p>
 </section>
 
 <section class="ch" aria-labelledby="training">
 <h2 id="training">Как обучали компактную модель</h2>
-<h3>Энкодер и лосс</h3>
-<p>Энкодер MobileNetV3-L выдаёт вектор изображения. Обобщённое среднее GeM агрегирует пространственные признаки. Контрастивный лосс InfoNCE сближает аугментированные копии, а регуляризация KoLeo помогает разнести представления. В режиме Matryoshka лосс применяется к нескольким префиксам вектора, поэтому одна модель поддерживает разные размеры дескриптора.</p>
-<h3>Сравнение с pHash и SSCD</h3>
-<div class="dedup-table" tabindex="0" role="region" aria-label="Результаты моделей">
+<p>SSCD на&nbsp;ResNet-50 точен, но&nbsp;тяжёл для CPU и&nbsp;мобильных сценариев. В&nbsp;отдельном цикле на&nbsp;<code>bench/v1</code> (4&nbsp;500&nbsp;кадров) мы проверили, насколько можно сжать сам дескриптор первого этапа и&nbsp;что при этом ломается.</p>
+<h3>Энкодер и&nbsp;лосс</h3>
+<p>Энкодер MobileNetV3-L выдаёт карту признаков, обобщённое среднее GeM сворачивает её&nbsp;в&nbsp;вектор, контрастивный лосс InfoNCE сближает аугментированные копии, а&nbsp;регуляризация KoLeo равномерно разносит векторы по&nbsp;сфере. В&nbsp;режиме Matryoshka лосс применяется сразу к&nbsp;нескольким префиксам вектора, поэтому одна модель отдаёт эмбеддинги разной размерности.</p>
+<div class="dedup-table" tabindex="0" role="region" aria-label="Результаты компактного дескриптора на bench/v1">
 <table><thead><tr><th>Метод</th><th>Размер</th><th>uAP</th><th>Сильный кроп, R@1</th><th>Время, мс/изобр.</th></tr></thead>
 <tbody>
-<tr><td>pHash</td><td>64 бита</td><td>0,411</td><td>0,00</td><td>4,19</td></tr>
-<tr><td>MobileNetV3, D</td><td>256</td><td>0,565</td><td>0,47</td><td>5,63</td></tr>
-<tr><td>SSCD</td><td>512</td><td>0,835</td><td>0,86</td><td>23,16</td></tr>
+<tr><td><code>pHash</code></td><td>64&nbsp;бита</td><td>0,411</td><td>0,00</td><td>4,19</td></tr>
+<tr><td><code>MobileNetV3-L</code>, D</td><td>256</td><td>0,565</td><td>0,47</td><td>5,63</td></tr>
+<tr><td><code>SSCD</code></td><td>512</td><td>0,835</td><td>0,86</td><td>23,16</td></tr>
 </tbody></table>
 </div>
-<p>Время измеряли на M3 Pro при фоновой нагрузке. По нему можно сравнить порядок задержек.</p>
-<h3>Что дали аугментации и трудные негативы</h3>
+<p class="dedup-source-note">Источник: внутренний пилот на&nbsp;bench/v1 (4&nbsp;500&nbsp;кадров, время на&nbsp;Apple&nbsp;M3&nbsp;Pro при фоновой нагрузке).</p>
+
+<h3>Что показали абляции</h3>
 <ul>
-<li><b>Сильные кропы.</b> На запросах, где осталось 6–12% площади, R@1 вырос с 0,24 в базовом запуске до 0,45 в запуске с усиленными кропами.</li>
-<li><b>Негативы из товаров.</b> Разные фото одного товара мало помогли против кадров одной сцены. Результат не отделяет эффект домена от эффекта способа отбора негативов.</li>
+<li><b>Сильные кропы в&nbsp;аугментациях.</b> На&nbsp;запросах, где осталось 6–12% площади, R@1 вырос с&nbsp;0,24 до&nbsp;0,45.</li>
+<li><b>Голова типа правки.</b> Когда её&nbsp;градиент отсоединили от&nbsp;энкодера (<code>D_detach</code>), uAP выросла с&nbsp;0,535 до&nbsp;0,565, а&nbsp;точность классификации типа правки снизилась с&nbsp;0,70 до&nbsp;0,60.</li>
+<li><b>Короткий префикс (Matryoshka).</b> Первые 128&nbsp;компонент дали uAP 0,564 против 0,565 у&nbsp;256-мерного вектора; на&nbsp;сильных кропах разрыв заметнее&nbsp;— R@1 0,42 против 0,47.</li>
+<li><b>Главный вывод.</b> Маленький энкодер ускорил извлечение в&nbsp;4&nbsp;раза, но&nbsp;на&nbsp;полном 112-срезовом тесте (<code>report.json</code>) вскрыл разрыв между ранжированием и&nbsp;калибровкой: при R@1&nbsp;90,12% его сырая точность рухнула до&nbsp;10,34% (313&nbsp;ложных слияний из&nbsp;559&nbsp;негативов), а&nbsp;после <code>+BG</code> всё равно осталось 1&nbsp;300&nbsp;неизлечимых ошибок дескриптора. Сжать первый этап можно, но&nbsp;убрать второй этап проверки нельзя.</li>
 </ul>
-<h3>Как совместить поиск и распознавание правок</h3>
+</section>
+
+<section class="ch" aria-labelledby="objects">
+<h2 id="objects">От&nbsp;индекса регионов к&nbsp;базе объектов</h2>
+<p>Дедупликация отвечает на&nbsp;вопрос «из&nbsp;какой фотографии сделана эта копия». Следующий уровень задачи&nbsp;— <b>каталог физических объектов</b>: по&nbsp;снимку конкретного предмета найти все сцены с&nbsp;ним, вернуть точную рамку, сгруппировать его появления в&nbsp;единую сущность и&nbsp;не&nbsp;перепутать с&nbsp;отсутствующим товаром. Здесь SSCD уже проигрывает: его обучали считать новый 3D-ракурс негативом, поэтому на&nbsp;60&nbsp;запросах корпуса ILIAS (по&nbsp;20&nbsp;мелких, средних и&nbsp;крупных предметов) он&nbsp;падает до&nbsp;45/60 Recall@5 против 58/60 у&nbsp;<code>dinov2-small</code>.</p>
+
+<h3>Многомасштабные окна, квантование <code>int8</code> и&nbsp;H3-локализация</h3>
+<p>Один вектор на&nbsp;кадр (<code>full</code>) теряет мелкие предметы&nbsp;— фон занимает 80–95% площади и&nbsp;перебивает сигнал (всего 10/20&nbsp;Small@5). Разбиение кадра на&nbsp;перекрывающиеся окна (<code>grid8</code> или <code>grid51</code>) решает полноту без тяжёлого генератора масок: на&nbsp;том&nbsp;же пилоте ILIAS восемь масок SAM&nbsp;2 давали 45/60 Recall@5 (14/20&nbsp;мелких), а&nbsp;обычная сетка <code>grid8</code>&nbsp;— уже 50/60, а&nbsp;<code>grid51</code>&nbsp;— 58/60 (19/20&nbsp;мелких).</p>
+<p>Чтобы не&nbsp;платить за&nbsp;51&nbsp;окно двойным объёмом памяти, <code>ObjectIndex</code> использует симметричное квантование <b>per-vector <code>int8</code></b> на&nbsp;чистом NumPy (вектор <code>int8</code> + масштаб <code>float16</code>, без внешних зависимостей). При поиске матрица прогоняется блоками по&nbsp;8&nbsp;192&nbsp;строки без кэширования полной <code>float32</code>-копии, поэтому живой расход RAM держится на&nbsp;<b>~386&nbsp;Б/регион</b> против 768&nbsp;Б в&nbsp;<code>fp16</code> (1,99×&nbsp;экономии; и&nbsp;3,98× против <code>fp32</code>). На&nbsp;диске файл массивов <code>arrays.npz</code> сжимается с&nbsp;<b>2&nbsp;367,5&nbsp;КБ до&nbsp;1&nbsp;226,2&nbsp;КБ</b> (1,931×), а&nbsp;вся директория индекса <code>index_dir_bytes</code>&nbsp;— с&nbsp;<b>2&nbsp;373,3&nbsp;КБ до&nbsp;1&nbsp;232,0&nbsp;КБ</b> (1,93×). Потери качества&nbsp;— ровно ноль: 60/60 совпадений Top-1, средняя разница косинуса 0,000266, а&nbsp;чистый NumPy-скан ускоряется в&nbsp;8,7× (0,462&nbsp;мс против 4,034&nbsp;мс на&nbsp;NVIDIA&nbsp;L4).</p>
+
+<div class="dedup-table" tabindex="0" role="region" aria-label="Сравнение раскладок, квантования int8 и H3-реранкинга на 60 запросах ILIAS">
+<table><thead><tr><th>Конфигурация (<code>dinov2-small</code>)</th><th>Окон/кадр</th><th><code>arrays.npz</code> / папка</th><th>Top-1</th><th>R@5</th><th>Мелкие R@5</th><th>IoU&nbsp;≥&nbsp;0,5</th></tr></thead>
+<tbody>
+<tr><td><code>full</code> · <code>int8</code></td><td>1</td><td>25,0 / 30,8&nbsp;КБ</td><td>32/60</td><td>41/60</td><td>10/20</td><td>8/60</td></tr>
+<tr><td><code>grid8</code> · <code>int8</code></td><td>8</td><td>193,2 / 199,0&nbsp;КБ</td><td>40/60</td><td>50/60</td><td>14/20</td><td>8/60</td></tr>
+<tr><td><code>grid8</code> · <code>int8</code> + <code>rerank</code> (<code>tight</code>)</td><td>8</td><td>193,2 / 199,0&nbsp;КБ</td><td>42/60</td><td>50/60</td><td>14/20</td><td>12/60</td></tr>
+<tr><td><code>grid51</code> · <code>fp16</code></td><td>51</td><td>2&nbsp;367,5 / 2&nbsp;373,3&nbsp;КБ</td><td>48/60</td><td>58/60</td><td>19/20</td><td>15/60</td></tr>
+<tr><td><code>grid51</code> · <code>int8</code></td><td>51</td><td><b>1&nbsp;226,2 / 1&nbsp;232,0&nbsp;КБ</b></td><td>48/60</td><td><b>58/60</b></td><td><b>19/20</b></td><td>15/60</td></tr>
+<tr><td><code>grid51</code> · <code>int8</code> + <code>rerank</code> (<code>tight</code>)</td><td>51</td><td>1&nbsp;226,2 / 1&nbsp;232,0&nbsp;КБ</td><td><b>53/60</b></td><td><b>58/60</b></td><td><b>19/20</b></td><td>23/60</td></tr>
+<tr><td><b><code>grid51</code> · <code>int8</code> + <code>rerank</code> (H3&nbsp;adaptive)</b></td><td>51</td><td><b>1&nbsp;226,2 / 1&nbsp;232,0&nbsp;КБ</b></td><td><b>53/60</b></td><td><b>58/60</b></td><td><b>19/20</b></td><td><b>32/60</b></td></tr>
+</tbody></table>
+</div>
+<p class="dedup-source-note">Источники: строки 1–6&nbsp;— object_db_eval.json; строка H3&nbsp;adaptive&nbsp;— model_bakeoff.json (для сравнения: в&nbsp;отдельном прогоне model_bakeoff.json Stage-1 IoU&nbsp;≥&nbsp;0,5 у&nbsp;dinov2-small был 14/60 против 15/60 в&nbsp;object_db_eval.json, а&nbsp;R@0%&nbsp;FA&nbsp;— 31 против 32 по&nbsp;паре score+margin).</p>
+
+<p>Почему локализация <b>скакнула с&nbsp;15 → 23 → 32/60</b> без единого лишнего мегабайта весов? В&nbsp;базовом реранкинге (<code>tight</code>) патч-токены того&nbsp;же <code>dinov2-small</code> (576&nbsp;патчей при 336&nbsp;px) строят взаимные ближайшие патчи внутри найденного окна и&nbsp;сжимают рамку&nbsp;— это сразу подняло <code>IoU&nbsp;≥&nbsp;0,5</code> с&nbsp;15/60 до&nbsp;23/60 (уровень отдельного SAM&nbsp;2). Но&nbsp;разбор оставшихся 30&nbsp;промахов показал неожиданную ловушку: <b>22 из&nbsp;30 (73,3%) оказались плотными подчастями внутри эталонной рамки</b> (у&nbsp;20/22 точность предсказанной рамки <code>pred_precision&nbsp;≥&nbsp;0,95</code>, а&nbsp;у&nbsp;15/22 в&nbsp;<code>grid51</code> вообще уже было окно с&nbsp;<code>IoU&nbsp;≥&nbsp;0,50</code>!). Например, на&nbsp;сцене <code>659</code> реранкинг захватил только морду плюшевого орангутана внутри 25%-окна (<code>IoU = 0,056</code>) и&nbsp;не&nbsp;мог расшириться наружу. Стратегия <b>H3 (<code>h3_adaptive_dual</code>)</b> сопоставляет патчи одновременно в&nbsp;родительском окне и&nbsp;в&nbsp;расширенном контексте и&nbsp;поднимает <code>IoU&nbsp;≥&nbsp;0,5</code> с&nbsp;23 до&nbsp;<b>32/60 (+9)</b> на&nbsp;<code>dinov2-small</code> и&nbsp;с&nbsp;17 до&nbsp;<b>32/60 (+15)</b> на&nbsp;<code>dinov2-reg-base</code> при нуле регрессий по&nbsp;Top-1. Единственное ограничение&nbsp;— для VLM вроде <code>siglip2-base</code> расширение вредит из-за размытых патч-карт (24 → 13/60), поэтому в&nbsp;<code>ObjectIndex</code> H3 автоматически включён только для семейства DINO.</p>
+
+<h3>Калибровка отсутствующих объектов (LOO) и&nbsp;разбор промахов ILIAS</h3>
+<p>Ближайший сосед находится всегда&nbsp;— даже если предмета вообще нет в&nbsp;базе. Чтобы измерить честный отсев, мы убрали верную сцену каждого запроса из&nbsp;галереи (leave-one-out: 60&nbsp;позитивов против 60&nbsp;отсутствующих объектов) и&nbsp;прогнали сетку порогов по&nbsp;<code>min_score</code>, <code>min_margin</code> и&nbsp;<code>min_mutual</code>:</p>
+
+<div class="dedup-table" tabindex="0" role="region" aria-label="Калибровка порогов на отсутствующих объектах ILIAS (leave-one-out)">
+<table><thead><tr><th>Конфигурация и&nbsp;гейт (<code>dinov2-small</code>, <code>int8</code>)</th><th>ROC-AUC</th><th>Recall при 0%&nbsp;FA</th><th>Recall при ≤&nbsp;2%&nbsp;FA</th><th>Recall при ≤&nbsp;5%&nbsp;FA</th></tr></thead>
+<tbody>
+<tr><td><code>grid51</code> — <code>min_score</code></td><td>0,9163</td><td>28/60 (46,7%, ≥&nbsp;0,625)</td><td>29/60 (48,3%, ≥&nbsp;0,590)</td><td>34/60 (56,7%, ≥&nbsp;0,566)</td></tr>
+<tr><td><code>grid51</code> — <code>score + margin</code></td><td>0,9306*</td><td>32/60 (53,3%, ≥&nbsp;0,57 &amp;&nbsp;≥&nbsp;0,15)</td><td>33/60 (55,0%, 1,7%&nbsp;FA)</td><td><b>39/60</b> (65,0%, 5,0%&nbsp;FA)</td></tr>
+<tr><td><code>grid51 + rerank</code> — <code>min_score</code></td><td><b>0,9333</b></td><td>32/60 (53,3%, ≥&nbsp;0,770)</td><td><b>36/60</b> (60,0%, ≥&nbsp;0,760)</td><td><b>38/60</b> (63,3%, 3,3%&nbsp;FA)</td></tr>
+<tr><td><b><code>grid51 + rerank</code> — <code>min_mutual</code></b></td><td>0,9031</td><td><b>35/60 (58,3%, ≥&nbsp;0,250)</b></td><td>35/60 (58,3%, 0,0%&nbsp;FA)</td><td>36/60 (60,0%, ≥&nbsp;0,220)</td></tr>
+<tr><td><code>grid8 + rerank</code> — <code>min_mutual</code></td><td>0,9187</td><td>18/60 (30,0%, ≥&nbsp;0,290)</td><td>26/60 (43,3%, ≥&nbsp;0,212)</td><td>30/60 (50,0%, ≥&nbsp;0,190)</td></tr>
+</tbody></table>
+</div>
+<p class="dedup-source-note">Источник: object_db_eval.json (*&nbsp;— AUC указан для min_margin). На&nbsp;грубой сетке grid8 хабность патчей у&nbsp;негативов выше (neg_mutual.max = 0,2875 против 0,2467 на&nbsp;grid51), поэтому полнота при 0%&nbsp;FA падает вдвое.</p>
+
+<p>Все оставшиеся промахи на&nbsp;ILIAS раскладываются на&nbsp;три конкретные группы&nbsp;— без загадок:</p>
 <ul>
-<li><b>Голова типа правки.</b> Когда её градиент перестал обновлять энкодер, uAP выросла с 0,535 до 0,565. Точность предсказания типа правки снизилась с 0,70 до 0,60.</li>
+<li><b>2&nbsp;пропуска Stage-1 Top-5 (<code>186</code> и&nbsp;<code>770</code>).</b> Запрос <code>186</code>&nbsp;— тонкий чёрно-белый шопер с&nbsp;линейным рисунком, просевший за&nbsp;спинкой стула (всего 4,15% площади, 64×91&nbsp;px; даже эталонный кроп даёт косинус 0,1441). Запрос <code>770</code>&nbsp;— коробка настольной игры, сфотографированная через изогнутую тонированную стеклянную миску с&nbsp;бликами. Все 9&nbsp;патч-энкодеров из&nbsp;гонки ниже промахнулись по&nbsp;обоим на&nbsp;Top-1; в&nbsp;Top-5 их&nbsp;вытащил только <code>MegaLoc</code> (60/60&nbsp;R@5).</li>
+<li><b>5&nbsp;промахов реранкинга внутри Top-5 (<code>745</code>, <code>986</code>, <code>817</code>, <code>209</code>, <code>992</code>).</b> Любопытная ловушка гипотезы H2: на&nbsp;четырёх из&nbsp;пяти сцен <code>mutual_score</code> действительно ставил верную сцену выше ошибочного победителя по&nbsp;<code>topq</code>. Но&nbsp;когда мы проверили переранжирование по&nbsp;<code>mutual_score</code> на&nbsp;всех 60&nbsp;запросах (<code>model_bakeoff.json</code>), оно сломало 4&nbsp;другие сцены (<code>028</code>, <code>381</code>, <code>743</code>, <code>851</code>) и&nbsp;уронило Top-1 с&nbsp;53 до&nbsp;52. Вывод: <code>topq</code> ранжирует кандидатов, а&nbsp;<code>mutual_score</code> служит исключительно гейтом отсева.</li>
+<li><b>Хвост локализации после H3.</b> Кроме 22&nbsp;подчастей (которые закрывает H3), остаются 5&nbsp;окклюзий со&nbsp;сдвигом пика патчей, 2&nbsp;крошечных объекта на&nbsp;границе шага 14-пиксельной сетки (<code>701</code>, <code>007</code>) и&nbsp;курьёзный кейс <code>390</code>: на&nbsp;полке стоят сразу левая и&nbsp;правая одинаковые кеды Vans&nbsp;— матчер уверенно нашёл правую (<code>mutual = 0,647</code>), тогда как в&nbsp;разметке была обведена левая (<code>IoU = 0,07</code>).</li>
 </ul>
-<h3>Насколько можно сократить вектор</h3>
+
+<h3>Двухслойный каталог <code>ObjectDatabase</code> и&nbsp;защита от&nbsp;«мостиков»</h3>
+<p>Одного индекса векторов мало, если нужно вести живой каталог: добавлять и&nbsp;обновлять ревизии кадров, удалять файлы без битых ссылок и&nbsp;получать по&nbsp;<code>object_id</code> все его появления. Хуже того, плоский граф сходства разрушается <b>транзитивной склейкой</b>: если кадр&nbsp;B содержит одновременно предмет&nbsp;A и&nbsp;предмет&nbsp;C (или коллаж), сильные связи <code>A&nbsp;~&nbsp;B</code> и&nbsp;<code>B&nbsp;~&nbsp;C</code> сливают несвязанные A&nbsp;и&nbsp;C в&nbsp;одну сущность.</p>
+<p>Поэтому <code>ObjectDatabase</code> разделяет сырые наблюдения (<code>index/</code> на&nbsp;базе <code>ObjectIndex</code>) и&nbsp;каталог сущностей (<code>meta.sqlite</code> на&nbsp;стандартном <code>sqlite3</code>: таблицы <code>frames</code>, <code>observations</code>, <code>objects</code>, <code>object_observations</code>, <code>confirmed_links</code>, плюс слой сцен в&nbsp;схеме&nbsp;v2). Перед любым слиянием <code>merge_objects</code> и&nbsp;<code>auto_cluster</code> прогоняют <b>anti-bridge гейт</b>: считают косинус между всеми каноническими видами обеих сущностей и&nbsp;отклоняют склейку, если минимальная пара ниже <code>min_canonical_score</code> (0,55). Кроме того, гейт <code>min_mutual</code> работает fail-closed (ссылки без патч-проверки не&nbsp;проскакивают), а&nbsp;обновление ревизий и&nbsp;удаление кадров откатывают и&nbsp;SQLite, и&nbsp;NumPy-массивы атомарно.</p>
+<p>На&nbsp;сквозном прогоне ILIAS (<code>object_db_eval.json</code>, 60&nbsp;сцен, <code>grid51</code>, <code>int8</code>) база приняла 60&nbsp;кадров (0&nbsp;дублей на&nbsp;повторном проходе; 3&nbsp;119&nbsp;наблюдений; 1,73&nbsp;МБ вся папка БД), вернула все появления через <code>get_object</code> для 60/60&nbsp;объектов, показала 54/60 frame Top-1 (58/60 Top-5) через <code>search(rerank=True)</code> и&nbsp;чётко заблокировала мостик между <code>obj_186</code> и&nbsp;<code>obj_245</code> (<code>cos = −0,0624</code>). При этом честный предел тоже проявился: слияние истинной пары экстремальных ракурсов <code>obj_186&nbsp;↔&nbsp;Q186</code> было отклонено, потому что их&nbsp;канонический косинус равен 0,1441&nbsp;— здесь косинусному гейту в&nbsp;будущем нужен локальный патч-фолбэк.</p>
+
+<figure class="dedup-fig">
+  <svg viewBox="0 0 740 248" role="img" aria-label="Архитектура двухслойной базы ObjectDatabase v2: банк объектов, банк сцен, SQLite с anti-bridge и API анализа правок">
+    <defs>
+      <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 8 5 L 0 9 z" class="svg-bar-muted"/>
+      </marker>
+      <marker id="arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 8 5 L 0 9 z" class="svg-bar-accent"/>
+      </marker>
+    </defs>
+
+    <!-- Input Frame -->
+    <rect x="10" y="78" width="118" height="74" rx="8" class="svg-box"/>
+    <text x="69" y="103" text-anchor="middle" class="svg-ink" font-size="12" font-weight="600">Входной кадр</text>
+    <text x="69" y="121" text-anchor="middle" class="svg-muted" font-size="10.5">сцена / правка</text>
+    <text x="69" y="137" text-anchor="middle" class="svg-mono" font-size="9.5">revision-aware</text>
+
+    <!-- Arrows from Input -->
+    <path d="M 128 98 L 166 64" class="svg-line-accent" marker-end="url(#arr-acc)"/>
+    <path d="M 128 132 L 166 168" class="svg-line" marker-end="url(#arr-muted)"/>
+
+    <!-- Object Bank -->
+    <rect x="170" y="18" width="206" height="92" rx="8" class="svg-box-accent"/>
+    <text x="182" y="38" class="svg-accent" font-size="10" font-weight="600">СЛОЙ 1A · БАНК ОБЪЕКТОВ</text>
+    <text x="182" y="56" class="svg-ink" font-size="12" font-weight="600">ObjectIndex (51 окно, int8)</text>
+    <text x="182" y="74" class="svg-muted" font-size="10.5">dinov2-small / dinov2-reg / siglip2</text>
+    <text x="182" y="90" class="svg-mono" font-size="9.5">~386 Б/рег RAM · H3 (32/60 IoU≥0,5)</text>
+
+    <!-- Scene Bank -->
+    <rect x="170" y="128" width="206" height="92" rx="8" class="svg-box"/>
+    <text x="182" y="148" class="svg-mono" font-size="10" font-weight="600">СЛОЙ 1B · БАНК СЦЕН</text>
+    <text x="182" y="166" class="svg-ink" font-size="12" font-weight="600">scene_vectors.npz (1 вект.)</text>
+    <text x="182" y="184" class="svg-muted" font-size="10.5">sscd (100% R@1, 93,3% 0%FA)</text>
+    <text x="182" y="200" class="svg-mono" font-size="9.5">538 Б/кадр int8 · или same (0 Б)</text>
+
+    <!-- Arrows to SQLite -->
+    <path d="M 376 64 L 414 96" class="svg-line-accent" marker-end="url(#arr-acc)"/>
+    <path d="M 376 174 L 414 142" class="svg-line" marker-end="url(#arr-muted)"/>
+
+    <!-- SQLite Layer 2 -->
+    <rect x="418" y="42" width="154" height="150" rx="8" class="svg-box"/>
+    <text x="430" y="62" class="svg-mono" font-size="10" font-weight="600">СЛОЙ 2 · META.SQLITE</text>
+    <text x="430" y="81" class="svg-ink" font-size="11.5" font-weight="600">Каталог v2 (stdlib)</text>
+    <text x="430" y="99" class="svg-mono" font-size="9.5">frames · observations</text>
+    <text x="430" y="114" class="svg-mono" font-size="9.5">objects · scenes · links</text>
+    <rect x="428" y="126" width="134" height="54" rx="5" class="svg-box-accent"/>
+    <text x="495" y="143" text-anchor="middle" class="svg-accent" font-size="10" font-weight="600">Anti-Bridge гейт</text>
+    <text x="495" y="158" text-anchor="middle" class="svg-muted" font-size="9.5">cos канонич. ≥ 0,55</text>
+    <text x="495" y="171" text-anchor="middle" class="svg-muted" font-size="9.5">fail-closed min_mutual</text>
+
+    <!-- Arrow to API -->
+    <path d="M 572 117 L 598 117" class="svg-line-accent" marker-end="url(#arr-acc)"/>
+
+    <!-- API Box -->
+    <rect x="602" y="42" width="128" height="150" rx="8" class="svg-box-card"/>
+    <text x="612" y="62" class="svg-accent" font-size="10" font-weight="600">API РЕДАКТИРОВАНИЯ</text>
+    <text x="612" y="84" class="svg-mono" font-size="10.5">search()</text>
+    <text x="612" y="102" class="svg-mono" font-size="10.5">get_object()</text>
+    <text x="612" y="120" class="svg-mono" font-size="10.5">search_scenes()</text>
+    <text x="612" y="138" class="svg-mono" font-size="10.5">analyze_edit()</text>
+    <text x="612" y="156" class="svg-mono" font-size="10.5">diff_frames()</text>
+    <text x="612" y="174" class="svg-mono" font-size="10.5">mine_editing_pairs()</text>
+
+    <text x="12" y="238" class="svg-muted" font-size="10.5">Все мутации атомарны: при ошибке декодирования или записи откатываются и SQLite, и векторы в памяти/на диске.</text>
+  </svg>
+  <figcaption>Двухслойная архитектура <code>ObjectDatabase</code> (схема&nbsp;v2): наблюдения объектов и&nbsp;векторы сцен хранятся раздельно, а&nbsp;сущности каталога защищены anti-bridge проверкой канонических видов.</figcaption>
+</figure>
+
+<h3>Цена миллиардного масштаба</h3>
+<p>До&nbsp;1–5&nbsp;млн регионов (~20–100&nbsp;тыс. кадров в&nbsp;<code>grid51</code> или до&nbsp;5&nbsp;млн кадров в&nbsp;<code>full</code>) точный блочный перебор по&nbsp;<code>int8</code> спокойно живёт в&nbsp;0,39–1,93&nbsp;ГБ оперативной памяти. На&nbsp;масштабе 1&nbsp;млрд кадров Stage-1 обязан перейти на&nbsp;IVF-PQ (24&nbsp;Б код + 16&nbsp;Б метаданные рамки и&nbsp;кадра = 40&nbsp;Б/регион; без реплик и&nbsp;сырых векторов переранжирования на&nbsp;NVMe SSD):</p>
+
+<div class="dedup-table" tabindex="0" role="region" aria-label="Расчёт памяти на 1 миллиард кадров для разных раскладок dinov2-small">
+<table><thead><tr><th>Раскладка (<code>dinov2-small</code>, 384-d)</th><th>Окон/кадр</th><th>Регионов на&nbsp;1&nbsp;млрд</th><th><code>fp16</code> (768&nbsp;Б)</th><th><code>int8</code> (386&nbsp;Б)</th><th>IVF-PQ (40&nbsp;Б/рег)</th></tr></thead>
+<tbody>
+<tr><td><code>full</code></td><td>1</td><td>1&nbsp;млрд</td><td>768&nbsp;ГБ</td><td>386&nbsp;ГБ</td><td><b>40&nbsp;ГБ</b></td></tr>
+<tr><td><code>grid3</code></td><td>3</td><td>3&nbsp;млрд</td><td>2,30&nbsp;ТБ</td><td>1,16&nbsp;ТБ</td><td><b>120&nbsp;ГБ</b></td></tr>
+<tr><td><code>grid8</code></td><td>8</td><td>8&nbsp;млрд</td><td>6,14&nbsp;ТБ</td><td>3,09&nbsp;ТБ</td><td><b>320&nbsp;ГБ</b></td></tr>
+<tr><td><code>grid51</code></td><td>51</td><td>51&nbsp;млрд</td><td>39,17&nbsp;ТБ</td><td>19,69&nbsp;ТБ</td><td><b>2,04&nbsp;ТБ</b></td></tr>
+</tbody></table>
+</div>
+<p class="dedup-source-note">Источник: расчёт ёмкости из&nbsp;board/PERF.md и&nbsp;object-database-design.md (не&nbsp;живой сервисный бенчмарк). В&nbsp;пилоте ILIAS 24-байтный IVF-PQ сам давал 52/60 R@5 и&nbsp;восстанавливался до&nbsp;56/60 после переранжирования топ-128.</p>
+</section>
+
+<section class="ch" aria-labelledby="frontier">
+<h2 id="frontier">Гонка энкодеров 2025–2026 и&nbsp;двойной банк для редактирования</h2>
+<p>Естественный вопрос после всех ухищрений каскада: «А&nbsp;если просто взять самый свежий визуальный энкодер 2025–2026&nbsp;года или склеить три лучших&nbsp;— может, тогда вообще не&nbsp;нужны ни&nbsp;геометрия, ни&nbsp;два отдельных банка?» Мы проверили это напрямую на&nbsp;NVIDIA&nbsp;L4 (<code>model_bakeoff.json</code>, <code>seed = 42</code>, 542&nbsp;с): прогнали <b>11&nbsp;энкодеров</b> и&nbsp;<b>6&nbsp;мультиэнкодерных фьюжнов</b> (ещё две тяжёлые модели, <code>pe_spatial_base</code> и&nbsp;<code>siglip2_so400m</code>, не&nbsp;уложились в&nbsp;лимит времени) сразу на&nbsp;двух задачах:</p>
 <ul>
-<li><b>Короткий вектор.</b> В запуске D первые 128 компонент дали uAP 0,564 против 0,565 у полного вектора. На сильных кропах разница была заметнее: R@1 0,42 против 0,47.</li>
+<li><b>Банк объектов:</b> те&nbsp;же 60&nbsp;сцен ILIAS (<code>grid51</code>, 3&nbsp;060&nbsp;регионов) + 60&nbsp;LOO-негативов + варианты патч-реранкинга H2/H3 (на&nbsp;всех 11&nbsp;моделях <code>int8</code> совпал с&nbsp;<code>fp16</code> ровно 60/60 по&nbsp;Top-1 и&nbsp;Top-5).</li>
+<li><b>Банк сцен и&nbsp;стресс-тест редактирования:</b> 60&nbsp;сцен × 8&nbsp;детерминированных правок (<code>Scene Core</code> = вставка объекта + закрашивание маской + сдвиг света/цвета, всего 180&nbsp;запросов; плюс 9%-кроп, флип/поворот, размытие+JPEG+пикселизация, скетч и&nbsp;маленькая вставка ~8% на&nbsp;чужом фоне <code>pasted_inset_foreign_bg</code>) плюс 60&nbsp;негативных пар в&nbsp;одинаковом 46%-интерфейсном шаблоне.</li>
 </ul>
-<h3>Почему первое место ещё не означает совпадение</h3>
-<p>Компактная модель ускорила извлечение признаков в этом замере, но заметно уступила SSCD в поиске. Ещё один разрыв проявился внутри компактной модели. Она ставила исходник первым у 86% запросов с копией. При пороге, выбранном на dev, полнота на тесте составила 21,9%. Для системы, которая выдаёт решение о паре, этот разрыв важен сразу после поиска кандидатов.</p>
+
+<figure class="dedup-fig">
+  <svg viewBox="0 0 740 278" role="img" aria-label="Сравнение 11 энкодеров 2025–2026 по двум осям: качество банка сцен (0% FA) против качества банка объектов (лучший Top-1 на ILIAS)">
+    <text x="14" y="18" class="svg-mono" font-size="11">ПОЧЕМУ БАНК ОБЪЕКТОВ И БАНК СЦЕН НУЖДАЮТСЯ В РАЗНЫХ ЭНКОДЕРАХ (MODEL_BAKEOFF.JSON)</text>
+
+    <!-- Plot frame: x in [72..690] maps Scene 0%FA raw [70%..100%], y in [42..228] maps ILIAS Best Top-1 [36..58] -->
+    <rect x="72" y="34" width="620" height="190" rx="6" class="svg-box"/>
+
+    <!-- Grid lines Y: 40, 45, 50, 55 -->
+    <line x1="72" y1="192" x2="692" y2="192" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="64" y="196" text-anchor="end" class="svg-mono" font-size="10">40</text>
+    <line x1="72" y1="147" x2="692" y2="147" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="64" y="151" text-anchor="end" class="svg-mono" font-size="10">45</text>
+    <line x1="72" y1="102" x2="692" y2="102" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="64" y="106" text-anchor="end" class="svg-mono" font-size="10">50</text>
+    <line x1="72" y1="57" x2="692" y2="57" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="64" y="61" text-anchor="end" class="svg-mono" font-size="10">55</text>
+
+    <!-- Grid lines X: 75%, 80%, 85%, 90%, 95%, 100% -->
+    <!-- Formula: x = 72 + (val - 72) / 28 * 600 -->
+    <line x1="136" y1="34" x2="136" y2="224" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="136" y="239" text-anchor="middle" class="svg-mono" font-size="10">75%</text>
+    <line x1="243" y1="34" x2="243" y2="224" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="243" y="239" text-anchor="middle" class="svg-mono" font-size="10">80%</text>
+    <line x1="351" y1="34" x2="351" y2="224" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="351" y="239" text-anchor="middle" class="svg-mono" font-size="10">85%</text>
+    <line x1="458" y1="34" x2="458" y2="224" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="458" y="239" text-anchor="middle" class="svg-mono" font-size="10">90%</text>
+    <line x1="565" y1="34" x2="565" y2="224" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="565" y="239" text-anchor="middle" class="svg-mono" font-size="10">95%</text>
+    <line x1="672" y1="34" x2="672" y2="224" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="672" y="239" text-anchor="middle" class="svg-mono" font-size="10">100%</text>
+
+    <!-- Axis titles -->
+    <text x="382" y="256" text-anchor="middle" class="svg-muted" font-size="11">Банк сцен: Scene Core Recall при 0% FA (сырой, %)</text>
+    <text x="20" y="130" text-anchor="middle" class="svg-muted" font-size="11" transform="rotate(-90 20 130)">Банк объектов: ILIAS Top-1 (из 60)</text>
+
+    <!-- Points: y = 228 - (t1 - 36) * 9 -->
+    <!-- C-RADIOv3-B: x=75.0 -> 136, y=56 -> 48 -->
+    <circle cx="136" cy="48" r="7" class="svg-bar-accent"/>
+    <text x="147" y="46" class="svg-ink" font-size="11" font-weight="600">C-RADIOv3-B (56/60 · 35 IoU)</text>
+
+    <!-- MegaLoc: x=98.3 -> 636, y=55 -> 57 -->
+    <circle cx="636" cy="57" r="7" class="svg-bar-accent"/>
+    <text x="625" y="51" text-anchor="end" class="svg-ink" font-size="11" font-weight="600">MegaLoc (8 448-d · 12 IoU)</text>
+
+    <!-- DINOv2-reg-small: x=88.9 -> 434, y=54 -> 66 -->
+    <circle cx="434" cy="66" r="5.5" class="svg-bar-accent"/>
+    <text x="444" y="63" class="svg-ink" font-size="10.5">dinov2-reg-S (54)</text>
+
+    <!-- PE-Core-B: x=86.7 -> 387, y=54 -> 66 -->
+    <circle cx="387" cy="66" r="5" class="svg-bar-muted"/>
+    <text x="378" y="63" text-anchor="end" class="svg-muted" font-size="10.5">PE-Core-B (54)</text>
+
+    <!-- DINOv2-small: x=87.8 -> 411, y=53 -> 75 -->
+    <circle cx="411" cy="75" r="5.5" class="svg-bar-accent"/>
+    <text x="421" y="83" class="svg-ink" font-size="10.5">dinov2-S (53 · 32 IoU)</text>
+
+    <!-- DINOv2-reg-base: x=82.2 -> 291, y=53 -> 75 -->
+    <circle cx="291" cy="75" r="5.5" class="svg-bar-accent"/>
+    <text x="301" y="79" class="svg-ink" font-size="10.5">dinov2-reg-B (53 · 32 IoU)</text>
+
+    <!-- SigLIP 2 Base: x=81.1 -> 267, y=53 -> 75 -->
+    <circle cx="267" cy="75" r="5" class="svg-bar-muted"/>
+    <text x="258" y="79" text-anchor="end" class="svg-muted" font-size="10.5">SigLIP 2-B (53 · 40 0%FA)</text>
+
+    <!-- DINOv3-B: x=84.4 -> 338, y=52 -> 84 -->
+    <circle cx="338" cy="84" r="5" class="svg-bar-muted"/>
+    <text x="347" y="96" class="svg-muted" font-size="10">DINOv3-B (52 · 30% UI FA)</text>
+
+    <!-- DINOv3-S: x=91.7 -> 494, y=50 -> 102 -->
+    <circle cx="494" cy="102" r="5" class="svg-bar-muted"/>
+    <text x="503" y="106" class="svg-muted" font-size="10">DINOv3-S (50)</text>
+
+    <!-- DINOv3-ConvNeXt-T: x=81.1 -> 267, y=47 -> 129 -->
+    <circle cx="267" cy="129" r="4.5" class="svg-bar-muted"/>
+    <text x="276" y="133" class="svg-muted" font-size="10">DINOv3-ConvNeXt (47)</text>
+
+    <!-- SSCD R50: x=93.3 -> 529, y=38 -> 210 -->
+    <circle cx="529" cy="210" r="6.5" class="svg-bar-accent"/>
+    <text x="539" y="213" class="svg-ink" font-size="11" font-weight="600">SSCD (93,3% сцен · 538 Б)</text>
+
+    <text x="14" y="272" class="svg-mono" font-size="10">Акцентные точки — лидеры ролей и встроенные в image-dedup модели без внешних зависимостей.</text>
+  </svg>
+  <figcaption>Разделение специализаций у&nbsp;11&nbsp;энкодеров 2025–2026: <code>C-RADIOv3-B</code> и&nbsp;<code>DINOv2</code> ведут по&nbsp;локализации объектов, <code>MegaLoc</code> и&nbsp;<code>SSCD</code> доминируют в&nbsp;банке сцен, а&nbsp;компактный универсальный победитель отсутствует (<code>model_bakeoff.json</code>).</figcaption>
+</figure>
+
+<div class="dedup-table" tabindex="0" role="region" aria-label="Сравнение 11 энкодеров 2025–2026 и ключевых фьюжнов на NVIDIA L4">
+<table><thead><tr><th>Энкодер / Фьюжн</th><th>Б/рег (<code>int8</code>)</th><th>Сборка L4</th><th>ILIAS S1 T1 / R@5 / 0%FA</th><th>ILIAS RR T1 / IoU≥0,5 / 0%FA</th><th>Сцены R@1 / 0%FA</th><th>Вставка (inset)</th><th>UI 46% FA (RAW→BG)</th></tr></thead>
+<tbody>
+<tr><td><b><code>C-RADIOv3-B</code></b> (<code>timm</code>)</td><td>794</td><td>70,7&nbsp;с</td><td><b>56</b> / 58 / 31</td><td><b>55 / 35</b> / 39 (<code>h2+h3</code>)</td><td>97,2% / 75,0%</td><td>1,7%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><b><code>MegaLoc</code></b> (<code>torch.hub</code>)</td><td>8&nbsp;474</td><td>9,6&nbsp;с</td><td>55 / <b>60</b> / 38</td><td>— (12/60 S1 IoU)</td><td><b>100,0% / 98,3%</b></td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><b><code>SSCD</code> R50</b> (встроен)</td><td>538</td><td>15,7&nbsp;с</td><td>38 / 45 / 24</td><td>— (9/60 S1 IoU)</td><td><b>100,0% / 93,3%</b></td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>dinov2-small</code> (встроен)</td><td>410</td><td>7,8&nbsp;с</td><td>48 / 58 / 31</td><td>53 / <b>32</b> / 35 (<code>h3</code>)</td><td>98,9% / 87,8%</td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>dinov2-reg-small</code> (встроен)</td><td>410</td><td><b>7,1&nbsp;с</b></td><td>49 / 56 / 29</td><td><b>54</b> / 30 / 33 (<code>h3</code>)</td><td>97,2% / 88,9%</td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>dinov2-reg-base</code> (встроен)</td><td>794</td><td>13,1&nbsp;с</td><td>47 / 57 / 26</td><td>53 / <b>32</b> / <b>40</b> (<code>h2+h3</code>)</td><td>96,1% / 82,2%</td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>siglip2-base</code> (встроен)</td><td>794</td><td>10,8&nbsp;с</td><td>53 / 57 / <b>40</b></td><td>51 / 24 / 33 (без H3)</td><td>93,9% / 81,1%</td><td>0,0%</td><td>6,7 → 0,0%</td></tr>
+<tr><td><code>DINOv3 ViT-S</code> (<code>timm</code>)</td><td>410</td><td>9,3&nbsp;с</td><td>50 / 55 / 22</td><td>48 / 29 / 33 (<code>h3</code>)</td><td><b>100,0%</b> / 91,7%</td><td>0,0%</td><td>10,0 → 0,0%</td></tr>
+<tr><td><code>DINOv3 ViT-B</code> (<code>timm</code>)</td><td>794</td><td>17,1&nbsp;с</td><td>52 / 57 / 39</td><td>51 / 31 / 38 (<code>fg/h2+h3</code>)</td><td><b>100,0%</b> / 84,4%</td><td>0,0%</td><td><b>30,0</b> → 0,0%</td></tr>
+<tr><td><code>DINOv3 ConvNeXt-T</code></td><td>794</td><td>7,7&nbsp;с</td><td>47 / 54 / 16</td><td>42 / 15 / 22 (<code>h2+h3</code>)</td><td>97,8% / 81,1%</td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>PE-Core Base</code> (<code>timm</code>)</td><td>794</td><td>13,3&nbsp;с</td><td>53 / 58 / 39</td><td>54 / 25 / <b>40</b> (<code>h2/std</code>)</td><td>97,2% / 86,7%</td><td>1,7%</td><td>3,3 → 0,0%</td></tr>
+<tr><td><b>Фьюжн <code>obj+sscd</code></b> (raw)</td><td>—</td><td>—</td><td>55 / 58 / 37</td><td>— (24/60 S1 IoU)</td><td><b>100,0%</b> / 85,6%</td><td>0,0%</td><td>0,0%</td></tr>
+<tr><td><b>Фьюжн <code>triple</code></b> (raw / +BG)</td><td>—</td><td>—</td><td><b>56</b> / 58 / <b>40</b></td><td>— (17/60 S1 IoU)</td><td><b>100,0%</b> / 91,7%</td><td>0,0%</td><td>0,0%</td></tr>
+</tbody></table>
+</div>
+<p class="dedup-source-note">Источник: model_bakeoff.json (NVIDIA L4, seed = 42, 11&nbsp;энкодеров + 6&nbsp;фьюжнов; Б/рег включает 24&nbsp;Б метаданных рамки). Тройной фьюжн (0,50&nbsp;C-RADIOv3-B + 0,25&nbsp;MegaLoc + 0,25&nbsp;SSCD) даёт 420/420 (100,0%) по&nbsp;всем 7&nbsp;не-inset правкам и&nbsp;47/60 при 5%&nbsp;FA на&nbsp;ILIAS.</p>
+
+<h3>Потолок глобальных энкодеров</h3>
+<p>Замер дал два жёстких эмпирических вывода, которые закрывают спор «просто возьмём модель побольше»:</p>
+<ul>
+<li><b>Вклеенный объект на&nbsp;чужом фоне (~8% площади, <code>pasted_inset_foreign_bg</code>).</b> Все 11&nbsp;глобальных энкодеров провалились с&nbsp;<b>0,0%–1,7%</b> R@1, а&nbsp;все 6&nbsp;фьюжнов&nbsp;— ровно с&nbsp;<b>0,0%</b>. Даже если нарезать сам запрос на&nbsp;29&nbsp;окон (<code>inset_multi_region_query</code>), <code>dinov2-small</code> вытягивает только 10,0% (6/60), <code>dinov2-reg-base</code>&nbsp;— 11,7%, а&nbsp;<code>C-RADIOv3-B</code>&nbsp;— 20,0%. Для сравнения: каскад <code>dedup.Index</code> с&nbsp;вычитанием фона и&nbsp;масочной проверкой <code>pasted</code> держит 96,5% на&nbsp;<code>23.inset</code>.</li>
+<li><b>Одинаковые шаблоны UI (46% площади кадра).</b> Сырой <code>DINOv3 ViT-B</code> пропустил <b>30,0% ложных срабатываний</b> (18/60), <code>DINOv3 ViT-S</code>&nbsp;— 10,0%, <code>SigLIP 2 Base</code>&nbsp;— 6,7%. Фоновая нормализация <code>+BG</code> обнулила синтетический 46%-шаблон, но&nbsp;на&nbsp;реальных 80%-шаблонах (<code>domain.*_other</code> в&nbsp;<code>report.json</code>) даже после <code>+BG</code> всё равно остаются 84&nbsp;ложных слияния.</li>
+</ul>
+
+<h3>Двойной банк объектов и&nbsp;сцен для редактирования</h3>
+<p>Раз у&nbsp;объектов и&nbsp;сцен разные лидеры&nbsp;— и&nbsp;разная цена хранения&nbsp;— объединять их&nbsp;в&nbsp;один вектор невыгодно. Для 51&nbsp;окна на&nbsp;кадр <code>MegaLoc</code> (8&nbsp;474&nbsp;Б/регион) сожжёт 432&nbsp;КБ на&nbsp;один кадр и&nbsp;не&nbsp;умеет патч-локализацию (12/60&nbsp;IoU), а&nbsp;для целой сцены достаточно ровно <b>одного</b> вектора. Причём встроенный <code>SSCD</code> оказался вторым в&nbsp;мире банком сцен после <code>MegaLoc</code>: <b>100,0% R@1</b> (180/180), <b>93,3% при 0%&nbsp;FA</b> и&nbsp;<b>100,0% при 5%&nbsp;FA</b> всего за&nbsp;<b>538&nbsp;Б/кадр</b> в&nbsp;<code>int8</code>.</p>
+<p>Поэтому в&nbsp;<code>ObjectDatabase</code> (схема&nbsp;v2, ноль новых обязательных зависимостей) рядом с&nbsp;банком объектов (<code>dinov2-small</code>, закреплённые <code>dinov2-reg-small</code>, <code>dinov2-reg-base</code> и&nbsp;<code>siglip2-base</code> + H3) живёт отдельный <b>банк сцен</b> (<code>scene_encoder="sscd"</code> или <code>"same"</code> за&nbsp;0&nbsp;лишних байт). Сверху работают четыре операции для пайплайнов редактирования:</p>
+<ul>
+<li><b><code>search_scenes(query)</code></b> находит исходную сцену даже после добавления/удаления объектов, маски и&nbsp;цветокоррекции (с&nbsp;<code>register_scene</code> и&nbsp;anti-bridge кластеризацией <code>auto_cluster_scenes</code>).</li>
+<li><b><code>analyze_edit(image)</code></b> одновременно определяет фон-сцену и&nbsp;прогоняет многомасштабные окна по&nbsp;отредактированной картинке, чтобы локализовать внутри неё объекты из&nbsp;каталога без разбавления чужим фоном.</li>
+<li><b><code>diff_frames(a, b)</code></b> сравнивает две версии одной сцены и&nbsp;раскладывает объекты на&nbsp;<code>added</code>, <code>removed</code>, <code>kept</code> и&nbsp;<code>moved</code> (сдвиг рамки).</li>
+<li><b><code>mine_editing_pairs()</code></b> автоматически собирает датасетные пары редактирования: «до/после» внутри одной сцены (<code>EditingPair</code>) и&nbsp;переносы одного объекта между разными сценами (<code>SubjectTransferPair</code>).</li>
+</ul>
+</section>
+
+<section class="ch" aria-labelledby="problems">
+<h2 id="problems">Карта всех проблем: что решено, а&nbsp;что всё ещё ломается</h2>
+<p>Чтобы не&nbsp;прятать ограничения за&nbsp;красивыми средними, сведём все проблемы поиска копий, редактирования и&nbsp;базы объектов в&nbsp;одну честную карту&nbsp;— со&nbsp;статусом и&nbsp;проверенными цифрами:</p>
+
+<div class="dedup-table" tabindex="0" role="region" aria-label="Карта решённых, частично решённых и открытых проблем">
+<table><thead><tr><th>Проблема</th><th>Статус</th><th>Что решает</th><th>Измеренный предел (источник)</th></tr></thead>
+<tbody>
+<tr><td>Кропы 9–81%, флип, поворот, оверлеи, коллажи 2/4</td><td><span class="dedup-badge is-ok">Решено</span></td><td><code>SSCD + BG</code> + геометрия + гильотина + <code>exact crop</code></td><td><b>99,7%</b> на&nbsp;19&nbsp;геометрических срезах; <code>01.crop_9pct</code> 80/80 (<code>report.json</code>)</td></tr>
+<tr><td>Мелкие объекты внутри сцен</td><td><span class="dedup-badge is-ok">Решено</span></td><td><code>ObjectIndex</code> <code>grid51</code> + <code>int8</code> (1,93×&nbsp;меньше на&nbsp;диске)</td><td><b>58/60 R@5</b>, <b>19/20 Small@5</b>; 0&nbsp;потерь в&nbsp;<code>int8</code> (<code>object_db_eval.json</code>)</td></tr>
+<tr><td>Транзитивная склейка в&nbsp;каталоге</td><td><span class="dedup-badge is-mid">Частично</span></td><td><code>ObjectDatabase</code> anti-bridge (канонич. cos ≥&nbsp;0,55)</td><td>Мостик <code>186↔245</code> отсечён (<code>−0,0624</code>), но&nbsp;экстремальный ракурс <code>186↔Q186</code> (<code>0,1441</code>) отклонён (<code>object_db_eval.json</code>)</td></tr>
+<tr><td>Точная рамка объекта без SAM&nbsp;2</td><td><span class="dedup-badge is-mid">Частично</span></td><td>Патч-реранкинг + <b>H3 adaptive dual</b> (DINO)</td><td><code>15 → 23 → 32/60</code> IoU≥0,5 (<code>C-RADIOv3-B</code> 35/60); ~42–47% ещё ниже 0,5 из-за окклюзии и&nbsp;шага сетки (<code>model_bakeoff.json</code>)</td></tr>
+<tr><td>Отсутствующие объекты (0–5%&nbsp;FA)</td><td><span class="dedup-badge is-mid">Частично</span></td><td><code>min_mutual</code> (<code>grid51</code>), <code>siglip2</code> / <code>dinov2-reg-base</code></td><td>35/60 (<code>dinov2-S</code>) и&nbsp;40/60 (<code>siglip2</code>/<code>reg-B</code>) при 0%&nbsp;FA; 48/60 при 5%&nbsp;FA у&nbsp;<code>C-RADIOv3-B</code> (<code>object_db_eval.json</code>, <code>model_bakeoff.json</code>)</td></tr>
+<tr><td>Вставка ~8% на&nbsp;чужом фоне</td><td><span class="dedup-badge is-mid">Частично</span></td><td>Каскад <code>dedup.Index</code> (<code>residual</code> + <code>pasted</code>)</td><td><b>96,5%</b> в&nbsp;каскаде (<code>23.inset</code>), но&nbsp;<b>0–1,7%</b> у&nbsp;любых глобальных энкодеров и&nbsp;фьюжнов (<code>model_bakeoff.json</code>)</td></tr>
+<tr><td>Генеративный фон и&nbsp;<code>img2img</code></td><td><span class="dedup-badge is-open">Открыто</span></td><td><code>MatchAnything</code> + <code>pasted</code> + банк объектов/сцен</td><td><code>34.generated_background</code> 59/72 (13&nbsp;partial), <code>34.img2img_lineage</code> 67/72 (<code>report.json</code>)</td></tr>
+<tr><td>Микро-кадры &lt;&nbsp;100&nbsp;px и&nbsp;двойной JPEG</td><td><span class="dedup-badge is-open">Открыто</span></td><td><code>dHash</code> + <code>SSCD</code> + <code>reverse</code></td><td><code>08.quarter_jpeg</code> 51/80, <code>32.face_pixelation</code> 37/61, <code>09.double_jpeg</code> 72/80, <code>thumbnail_jpeg</code> 60/67 (<code>report.json</code>)</td></tr>
+<tr><td>Шаблонные документы/иконки/графики</td><td><span class="dedup-badge is-open">Открыто</span></td><td><code>+BG</code> + <code>detail</code> (нужен OCR/структурный diff)</td><td><b>84&nbsp;ложных слияния</b> на&nbsp;5&nbsp;паркованных <code>domain.*_other</code> (<code>document_other</code> 35/70; <code>report.json</code>)</td></tr>
+<tr><td>Фотографии распечатанных страниц</td><td><span class="dedup-badge is-open">Открыто</span></td><td>Нужна детекция листа + перспективная ректификация</td><td><b>0/72</b> (0,0%) в&nbsp;<code>capture.paper_photo</code> (<code>report.json</code>)</td></tr>
+</tbody></table>
+</div>
+<p class="dedup-source-note">Источники: report.json, editing_audit.json, object_db_eval.json, model_bakeoff.json.</p>
+
+<h3>Почему разные семейства моделей ломаются механически</h3>
+<p>За&nbsp;этими сбоями стоит не&nbsp;недообученность конкретных весов, а&nbsp;математика представлений. Каждое семейство платит за&nbsp;свою сильную сторону предсказуемым отказом:</p>
+
+<div class="dedup-mech-grid" aria-label="Механика отказов четырёх семейств моделей">
+  <div class="dedup-mech-card">
+    <h4>1. Перцептивные хеши (pHash / dHash)</h4>
+    <p>Кодируют глобальные низкочастотные градиенты на&nbsp;фиксированной сетке 8×8. Любой кроп, рамка, поворот или интерфейс сдвигают сразу все 64&nbsp;бита&nbsp;— поэтому геометрия падает до&nbsp;39,9%, а&nbsp;композиты до&nbsp;11,7% (<code>01.crop_9pct</code> 3/80, <code>21.screenshot</code> 0/80).</p>
+    <p>Обратная сторона жёсткости: на&nbsp;документах и&nbsp;графиках одного шаблона <code>dHash</code> бьёт сырой SSCD (<code>document_other</code> 70/70 против 15/70), потому что замечает мелкие текстовые отличия.</p>
+  </div>
+  <div class="dedup-mech-card">
+    <h4>2. Глобальные дескрипторы (SSCD, MobileNetV3-L)</h4>
+    <p>GeM-пулинг разбавляет мелкие вставки фоном (36,6% при площади &lt;&nbsp;10%), а&nbsp;плоские шаблоны сбиваются в&nbsp;плотный конус (хабность: сырая точность SSCD 19,6%, после <code>+BG</code>&nbsp;— 96,8%, ошибки порога падают с&nbsp;1&nbsp;214 до&nbsp;412). У&nbsp;маленького <code>D_detach</code> при 90,1% R@1 распределения позитивов и&nbsp;негативов перекрываются (10,3% precision, 1&nbsp;300&nbsp;ошибок дескриптора).</p>
+    <p>На&nbsp;физических объектах SSCD проигрывает (45/60 на&nbsp;ILIAS), потому что его контрастивный лосс прямо наказывает за&nbsp;смену 3D-ракурса.</p>
+  </div>
+  <div class="dedup-mech-card">
+    <h4>3. Self-supervised ViT и&nbsp;VLM (DINOv2/v3, SigLIP&nbsp;2, PE-Core)</h4>
+    <p>Семантическая инвариантность помогает узнавать предмет под другим углом, но&nbsp;поднимает балл похожим товарам той&nbsp;же категории&nbsp;— отсюда потолок 35–40/60 при 0%&nbsp;FA. У&nbsp;<code>dinov2-small</code> без регистров высоко-нормные фоновые патчи протекают в&nbsp;негативный <code>mutual_score</code> (0,2467), а&nbsp;у&nbsp;языкового <code>siglip2-base</code> карты внимания размыты на&nbsp;контекст (H3 роняет IoU с&nbsp;24 до&nbsp;13/60).</p>
+    <p>Снизу режет разрешение 224–336&nbsp;px: тонкие линии стираются (<code>186</code>), а&nbsp;шаг патча 14&nbsp;px даёт ошибку 20–30%&nbsp;IoU на&nbsp;крошечных целях (<code>701</code>, <code>007</code>).</p>
+  </div>
+  <div class="dedup-mech-card">
+    <h4>4. Плотные геометрические матчеры (SIFT, MatchAnything-ELoFTR)</h4>
+    <p>Жёсткая пикселизация и&nbsp;миниатюры &lt;&nbsp;100&nbsp;px уничтожают углы и&nbsp;микротекстуры (<code>08.quarter_jpeg</code> 51/80, <code>32.face_pixelation</code> 37/61). Генеративная перерисовка (<code>img2img</code>, <code>generated_background</code>) меняет локальный шум при сохранении композиции&nbsp;— точечных соответствий больше нет.</p>
+    <p>На&nbsp;общих рамках, слайдах и&nbsp;стереопарах матчер легко набирает ≥&nbsp;20&nbsp;ложных инлаеров: без жёстких гейтов (≤&nbsp;0,02&nbsp;px, покрытие ≥&nbsp;0,3, <code>detail</code> ≥&nbsp;92%) одно правило на&nbsp;20&nbsp;инлаеров ломало 289&nbsp;ответов на&nbsp;тесте.</p>
+  </div>
+</div>
+
+<h3>Фундаментальный компромисс инвариантностей</h3>
+<p>Всё сводится к&nbsp;одной геометрической невозможности: три задачи&nbsp;— дедупликация копий, каталог физических объектов и&nbsp;банк редактируемых сцен&nbsp;— тянут представление вдоль взаимно противоречивых осей инвариантности. Чем сильнее энкодер прощает смену 3D-ракурса или перерисовку, тем охотнее он&nbsp;склеивает разные кадры одной сцены, похожие категории и&nbsp;одинаковые шаблоны.</p>
+
+<figure class="dedup-fig">
+  <svg viewBox="0 0 740 282" role="img" aria-label="Триада фундаментального компромисса инвариантностей между поиском копий, банком объектов и банком сцен">
+    <text x="14" y="18" class="svg-mono" font-size="11">ФУНДАМЕНТАЛЬНЫЙ КОМПРОМИСС ИНВАРИАНТНОСТЕЙ: ПОЧЕМУ НЕТ ОДНОГО УНИВЕРСАЛЬНОГО ВЕКТОРА</text>
+
+    <!-- Triangle edges -->
+    <line x1="370" y1="92" x2="178" y2="196" class="svg-line-accent" stroke-dasharray="5 4"/>
+    <line x1="370" y1="92" x2="562" y2="196" class="svg-line-accent" stroke-dasharray="5 4"/>
+    <line x1="252" y1="226" x2="488" y2="226" class="svg-line-accent" stroke-dasharray="5 4"/>
+
+    <!-- Top vertex: Copy Detection -->
+    <rect x="218" y="32" width="304" height="68" rx="8" class="svg-box-accent"/>
+    <text x="370" y="51" text-anchor="middle" class="svg-accent" font-size="10.5" font-weight="600">ПОИСК КОПИЙ (DEDUP.INDEX)</text>
+    <text x="370" y="68" text-anchor="middle" class="svg-ink" font-size="11.5" font-weight="600">Отсекать 3D-ракурс и&nbsp;чужие шаблоны</text>
+    <text x="370" y="85" text-anchor="middle" class="svg-mono" font-size="9.5">SSCD + BG + MatchAnything + NCC/detail (98,99% актив.)</text>
+
+    <!-- Bottom-left vertex: Object Bank -->
+    <rect x="16" y="182" width="268" height="74" rx="8" class="svg-box"/>
+    <text x="150" y="201" text-anchor="middle" class="svg-accent" font-size="10.5" font-weight="600">БАНК ОБЪЕКТОВ (OBJECT BANK)</text>
+    <text x="150" y="218" text-anchor="middle" class="svg-ink" font-size="11.5" font-weight="600">Терпеть 3D-ракурс и&nbsp;мелкий масштаб</text>
+    <text x="150" y="234" text-anchor="middle" class="svg-muted" font-size="10">но&nbsp;отсекать похожие категории</text>
+    <text x="150" y="248" text-anchor="middle" class="svg-mono" font-size="9.5">DINOv2-reg / C-RADIO · grid51 + H3</text>
+
+    <!-- Bottom-right vertex: Scene Bank -->
+    <rect x="456" y="182" width="268" height="74" rx="8" class="svg-box"/>
+    <text x="590" y="201" text-anchor="middle" class="svg-accent" font-size="10.5" font-weight="600">БАНК СЦЕН (SCENE BANK)</text>
+    <text x="590" y="218" text-anchor="middle" class="svg-ink" font-size="11.5" font-weight="600">Игнорировать вставки и&nbsp;свет/цвет</text>
+    <text x="590" y="234" text-anchor="middle" class="svg-muted" font-size="10">но&nbsp;удерживать 0%&nbsp;FA между сценами</text>
+    <text x="590" y="248" text-anchor="middle" class="svg-mono" font-size="9.5">MegaLoc / SSCD · 1 вектор + BG</text>
+
+    <!-- Center tension badge -->
+    <rect x="268" y="126" width="204" height="44" rx="6" class="svg-box-card"/>
+    <text x="370" y="144" text-anchor="middle" class="svg-ink" font-size="10.5" font-weight="600">Рост семантики и&nbsp;3D-инвариантности</text>
+    <text x="370" y="160" text-anchor="middle" class="svg-accent" font-size="10">↑ ложные срабатывания на&nbsp;негативах</text>
+
+    <text x="14" y="274" class="svg-muted" font-size="10.5">Поэтому каскад + двухслойный ObjectDatabase — не&nbsp;«нагромождение костылей», а&nbsp;разделение конфликтующих осей.</text>
+  </svg>
+  <figcaption>Три конфликтующие оси инвариантности объясняют, почему для копий, физических объектов и&nbsp;редактируемых сцен нужны раздельные представления и&nbsp;пост-проверки.</figcaption>
+</figure>
 </section>
 
 <section class="ch" aria-labelledby="release">
-<h2 id="release">Как повторить сравнение</h2>
-<p>Для выпуска готовятся код на GitHub, веса на Hugging Face, бенчмарк и очищенные версии открытых наборов. Для очищенного набора нужны манифест групп, список оставленных изображений и правила выбора представителя. Ссылки на эти артефакты появятся после выпуска.</p>
+<h2 id="release">Библиотека, профили CPU/GPU и&nbsp;скорость</h2>
+<p>Каскад дедупликации (<code>Index</code>), индекс регионов (<code>ObjectIndex</code>) и&nbsp;двухслойная база объектов и&nbsp;сцен (<code>ObjectDatabase</code>) собраны в&nbsp;один пакет <code>image-dedup</code> с&nbsp;единым CLI <code>dedup</code> и&nbsp;без новых обязательных зависимостей. Все веса закреплены по&nbsp;sha256 и&nbsp;конкретным ревизиям Hugging Face (включая <code>dinov2-reg-small</code>, <code>dinov2-reg-base</code> и&nbsp;<code>siglip2-base</code>), скачиваются командой <code>dedup download</code> и&nbsp;запускаются в&nbsp;изолированном контейнере с&nbsp;<code>--network none</code>.</p>
+<p>Для предсказуемого развёртывания на&nbsp;CPU и&nbsp;GPU в&nbsp;<code>Models(device, threads, batch_size)</code> вынесены профили (<code>DEDUP_DEVICE</code>, <code>DEDUP_CPU_THREADS</code>, <code>DEDUP_BATCH_SIZE</code>): на&nbsp;CPU оптимален <code>batch_size=16</code> с&nbsp;жёстким лимитом потоков на&nbsp;воркер, на&nbsp;GPU&nbsp;— <code>batch_size=64</code>. Для кластерного прогона есть тонкая обёртка <code>LocalPool</code> и&nbsp;опциональный экстра-пакет <code>image-dedup[ray]</code> (<code>RayDedupPool</code>, <code>RayObjectPool</code>) с&nbsp;идентичным интерфейсом.</p>
+
+<pre tabindex="0"><code>from dedup import Index, ObjectDatabase, LocalPool
+
+# 1. Дедупликация копий: возвращает множество кластеров-источников
+index = Index.build({"a": "a.jpg", "b": "b.png"}, clusters={"a": "trip", "b": "trip"})
+answer = index.query("crop.jpg")          # answer.sources == ["trip"]
+
+# 2. Двойной банк объектов и сцен (int8, H3 adaptive box, SSCD для сцен)
+db = ObjectDatabase.create(
+    "bank.db", encoder="dinov2-reg-base", scene_encoder="sscd", quantize="int8"
+)
+db.add_frames({"s1": "scene1.jpg", "s2": "scene2.jpg"})
+db.register_object("s1", box=(0.12, 0.20, 0.45, 0.78), label="mug")
+
+# Анализ отредактированного кадра и поиск отличий между версиями сцены
+report = db.analyze_edit("edited.jpg", top_scenes=3, top_objects=5, rerank=True)
+diff = db.diff_frames("s1", "s1_edited")  # added / removed / kept / moved
+
+# 3. Масштабирование запросов локально (или на кластере Ray через RayObjectPool)
+with LocalPool("bank.db/index", num_workers=2, device="cpu", threads=2) as pool:
+    batch_hits = pool.search(["q1.jpg", "q2.jpg"], top=5, rerank=True)</code></pre>
+
+<div class="dedup-table" tabindex="0" role="region" aria-label="Сравнение задержек и пропускной способности на CPU, Apple M3 Pro MPS и NVIDIA L4 CUDA">
+<table><thead><tr><th>Операция (<code>dinov2-small</code> / каскад)</th><th>Colab Xeon CPU (<code>threads=2</code>)</th><th>Apple M3&nbsp;Pro (MPS)</th><th>NVIDIA L4 (CUDA&nbsp;13.0)</th></tr></thead>
+<tbody>
+<tr><td><code>dinov2-small</code> поток (<code>bs=16</code>)</td><td>15,15&nbsp;img/s (66,0&nbsp;мс)</td><td>—</td><td><b>263,50&nbsp;img/s (3,80&nbsp;мс)</b></td></tr>
+<tr><td><code>SSCD</code> поток (<code>bs=16</code> CPU / <code>bs=64</code> GPU)</td><td>6,68&nbsp;img/s (149,7&nbsp;мс)</td><td>13–19&nbsp;мс</td><td><b>130,69&nbsp;img/s (7,65&nbsp;мс)</b></td></tr>
+<tr><td><code>ObjectIndex.build</code> (<code>grid51</code>, <code>int8</code>, 60&nbsp;сцен)</td><td>412,4&nbsp;с (7,4&nbsp;crops/s*)</td><td>—</td><td><b>10,49&nbsp;с (291,9&nbsp;crops/s)</b></td></tr>
+<tr><td><code>ObjectIndex</code> поиск Stage-1 (<code>grid51</code>, <code>int8</code>)</td><td>105,0&nbsp;мс</td><td>18–26&nbsp;мс</td><td><b>11,97&nbsp;мс</b> (скан 0,462&nbsp;мс)</td></tr>
+<tr><td><code>ObjectIndex</code> + <code>rerank=True</code> (336&nbsp;px, <code>int8</code>)</td><td>1&nbsp;344,8&nbsp;мс</td><td>264–297&nbsp;мс</td><td><b>103,45&nbsp;мс</b></td></tr>
+<tr><td>Геометрия MatchAnything-ELoFTR</td><td>—</td><td>1&nbsp;058&nbsp;мс</td><td><b>421&nbsp;мс</b></td></tr>
+</tbody></table>
+</div>
+<p class="dedup-source-note">Источники: board/PERF.md (NVIDIA L4 CUDA&nbsp;13.0, PyTorch&nbsp;2.14.1, Colab Xeon CPU; *&nbsp;— сборка 412,4&nbsp;с измерена на&nbsp;2&nbsp;vCPU Linux в&nbsp;object_db_eval.json) и&nbsp;предыдущий замер Apple&nbsp;M3&nbsp;Pro MPS.</p>
+
+<p>Внутри одного запроса каскад дополнительно кэширует пары матчера между ветками <code>geometry</code>, <code>second_source</code>, <code>residual</code> и&nbsp;<code>detail</code>, не&nbsp;прогоняя MatchAnything-ELoFTR повторно по&nbsp;одной и&nbsp;той&nbsp;же миниатюре. Библиотека и&nbsp;полная техническая сводка всех ограничений (<code>docs/PROBLEMS_AND_LIMITS.md</code>) живут в&nbsp;<a href="https://github.com/anvilarth/image-dedup">anvilarth/image-dedup</a>.</p>
+
+<aside class="closing-takeaway">
+<p>Склеить поиск копий, локализацию физических объектов и&nbsp;банк редактируемых сцен в&nbsp;один глобальный эмбеддинг нельзя: каждая из&nbsp;трёх задач ломает инвариантность соседней. Каскад с&nbsp;фоновой нормализацией и&nbsp;геометрией доводит копии до&nbsp;98,99% на&nbsp;100&nbsp;активных срезах (96,30% на&nbsp;всех&nbsp;112), а&nbsp;честный аудит показывает, что три четверти оставшихся ошибок сидят в&nbsp;12&nbsp;отложенных доменах&nbsp;— прежде всего в&nbsp;шаблонных документах и&nbsp;фотографиях распечаток.</p>
+<p>Для объектов и&nbsp;сцен работает та&nbsp;же логика разделения ролей: <code>ObjectDatabase</code> держит 51&nbsp;окно <code>int8</code> с&nbsp;H3-уточнением рамки (32/60&nbsp;IoU≥0,5 без лишних весов и&nbsp;~386&nbsp;Б/регион в&nbsp;RAM) рядом с&nbsp;лёгким банком сцен (<code>SSCD</code> за&nbsp;538&nbsp;Б/кадр даёт 100%&nbsp;R@1 и&nbsp;93,3% при 0%&nbsp;FA) и&nbsp;закрывает транзитивные склейки anti-bridge проверкой.</p>
+</aside>
 </section>
+
 <section class="src">
-<h2 id="sources">Источники</h2>
+<h3>Источники</h3>
 <ul>
 <li><a href="https://arxiv.org/abs/2106.09672">DISC21 — набор для поиска копий изображений</a></li>
 <li><a href="https://proceedings.mlr.press/v176/papakipos22a.html">Итоги Image Similarity Challenge</a></li>
 <li><a href="https://arxiv.org/abs/2202.10261">SSCD — самообучаемый дескриптор копий</a></li>
+<li><a href="https://arxiv.org/abs/2304.07193">DINOv2 — самообучаемые визуальные признаки</a></li>
+<li><a href="https://arxiv.org/abs/2309.16588">Vision Transformers Need Registers (DINOv2-reg)</a></li>
+<li><a href="https://arxiv.org/abs/2508.10104">DINOv3 — масштабирование самообучаемых визуальных признаков</a></li>
+<li><a href="https://arxiv.org/abs/2312.06709">AM-RADIO / C-RADIO — дистилляция CLIP, DINOv2 и&nbsp;SAM в&nbsp;один энкодер</a></li>
+<li><a href="https://arxiv.org/abs/2504.13181">Perception Encoder (PE-Core) — визуальные представления Meta</a></li>
+<li><a href="https://arxiv.org/abs/2502.14786">SigLIP&nbsp;2 — многоязычные визуально-языковые энкодеры</a></li>
+<li><a href="https://arxiv.org/abs/2502.17237">MegaLoc — универсальный дескриптор сцен и&nbsp;визуальной локализации</a></li>
+<li><a href="https://arxiv.org/abs/2501.07556">MatchAnything — кросс-модальный плотный матчер</a></li>
+<li><a href="https://arxiv.org/abs/2403.04765">Efficient LoFTR — быстрое плотное сопоставление</a></li>
+<li><a href="https://arxiv.org/abs/2502.11748">ILIAS — бенчмарк поиска конкретных экземпляров объектов</a></li>
+<li><a href="https://arxiv.org/html/2512.12610">Patchify — многомасштабные окна и&nbsp;IVF-PQ для поиска объектов</a></li>
 <li><a href="https://doi.org/10.1023/B:VISI.0000029664.99615.94">SIFT — локальные признаки</a></li>
-<li><a href="https://arxiv.org/html/2602.17484#S3.SS3">PixTrace и CopyNCE, раздел 3</a></li>
+<li><a href="https://arxiv.org/html/2602.17484#S3.SS3">PixTrace и&nbsp;CopyNCE, раздел&nbsp;3</a></li>
 <li><a href="https://arxiv.org/abs/2205.12358">NDEC — сложные негативы для поиска копий</a></li>
 <li><a href="https://arxiv.org/abs/2205.13147">Matryoshka Representation Learning</a></li>
 </ul>
 </section>
 </main>
+<script>document.getElementById("theme-btn").addEventListener("click",function(){var t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#16130f":"#f7f4ee";try{localStorage.setItem("theme",t)}catch(e){}});</script>
 </body>
 </html>
