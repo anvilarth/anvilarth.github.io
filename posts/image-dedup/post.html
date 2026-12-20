@@ -127,7 +127,7 @@
 </div>
 
 <figure class="dedup-fig">
-  <svg viewBox="0 0 740 316" role="img" aria-label="Эволюция точности каскада от 63,8% до 96,30% и распределение точности по 6 семействам задач">
+  <svg viewBox="0 0 740 316" role="img" aria-label="Эволюция точности каскада от 63,8% до 96,30% и распределение 318 ошибок между 100 активными и 12 паркованными срезами">
     <text x="12" y="20" class="svg-mono" font-size="11">ЭВОЛЮЦИЯ КАСКАДА (8 594 TEST-ЗАПРОСОВ, REPORT.JSON)</text>
     <g transform="translate(12,32)">
       <text x="0" y="13" class="svg-muted" font-size="12">dHash (64 бита)</text>
@@ -481,9 +481,9 @@
 <tr><td><code>dinov2-reg-base</code> (встроен)</td><td>794</td><td>13,1&nbsp;с</td><td>47 / 57 / 26</td><td>53 / <b>32</b> / <b>40</b> (<code>h2+h3</code>)</td><td>96,1% / 82,2%</td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
 <tr><td><code>siglip2-base</code> (встроен)</td><td>794</td><td>10,8&nbsp;с</td><td>53 / 57 / <b>40</b></td><td>51 / 24 / 33 (без H3)</td><td>93,9% / 81,1%</td><td>0,0%</td><td>6,7 → 0,0%</td></tr>
 <tr><td><code>DINOv3 ViT-S</code> (<code>timm</code>)</td><td>410</td><td>9,3&nbsp;с</td><td>50 / 55 / 22</td><td>48 / 29 / 33 (<code>h3</code>)</td><td><b>100,0%</b> / 91,7%</td><td>0,0%</td><td>10,0 → 0,0%</td></tr>
-<tr><td><code>DINOv3 ViT-B</code> (<code>timm</code>)</td><td>794</td><td>17,1&nbsp;с</td><td>52 / 57 / 39</td><td>51 / 31 / 38 (<code>fg/h2+h3</code>)</td><td><b>100,0%</b> / 84,4%</td><td>0,0%</td><td><b>30,0</b> → 0,0%</td></tr>
+<tr><td><code>DINOv3 ViT-B</code> (<code>timm</code>)</td><td>794</td><td>17,1&nbsp;с</td><td>52 / 57 / 39</td><td>51 / 31 / 35 (<code>h3_fg</code>)</td><td><b>100,0%</b> / 84,4%</td><td>0,0%</td><td><b>30,0</b> → 0,0%</td></tr>
 <tr><td><code>DINOv3 ConvNeXt-T</code></td><td>794</td><td>7,7&nbsp;с</td><td>47 / 54 / 16</td><td>42 / 15 / 22 (<code>h2+h3</code>)</td><td>97,8% / 81,1%</td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
-<tr><td><code>PE-Core Base</code> (<code>timm</code>)</td><td>794</td><td>13,3&nbsp;с</td><td>53 / 58 / 39</td><td>54 / 25 / <b>40</b> (<code>h2/std</code>)</td><td>97,2% / 86,7%</td><td>1,7%</td><td>3,3 → 0,0%</td></tr>
+<tr><td><code>PE-Core Base</code> (<code>timm</code>)</td><td>794</td><td>13,3&nbsp;с</td><td>53 / 58 / 39</td><td>54 / 26 / 34 (<code>h2_mutual</code>)</td><td>97,2% / 86,7%</td><td>1,7%</td><td>3,3 → 0,0%</td></tr>
 <tr><td><b>Фьюжн <code>obj+sscd</code></b> (raw)</td><td>—</td><td>—</td><td>55 / 58 / 37</td><td>— (24/60 S1 IoU)</td><td><b>100,0%</b> / 85,6%</td><td>0,0%</td><td>0,0%</td></tr>
 <tr><td><b>Фьюжн <code>triple</code></b> (raw / +BG)</td><td>—</td><td>—</td><td><b>56</b> / 58 / <b>40</b></td><td>— (17/60 S1 IoU)</td><td><b>100,0%</b> / 91,7%</td><td>0,0%</td><td>0,0%</td></tr>
 </tbody></table>
@@ -618,6 +618,7 @@ db.register_object("s1", box=(0.12, 0.20, 0.45, 0.78), label="mug")
 
 # Анализ отредактированного кадра и поиск отличий между версиями сцены
 report = db.analyze_edit("edited.jpg", top_scenes=3, top_objects=5, rerank=True)
+db.add_frame("s1_edited", "edited.jpg")
 diff = db.diff_frames("s1", "s1_edited")  # added / removed / kept / moved
 
 # 3. Масштабирование запросов локально (или на кластере Ray через RayObjectPool)
@@ -635,7 +636,7 @@ with LocalPool("bank.db/index", num_workers=2, device="cpu", threads=2) as pool:
 <tr><td>Геометрия MatchAnything-ELoFTR</td><td>—</td><td>1&nbsp;058&nbsp;мс</td><td><b>421&nbsp;мс</b></td></tr>
 </tbody></table>
 </div>
-<p class="dedup-source-note">Источники: board/PERF.md (NVIDIA L4 CUDA&nbsp;13.0, PyTorch&nbsp;2.14.1, Colab Xeon CPU; *&nbsp;— сборка 412,4&nbsp;с измерена на&nbsp;2&nbsp;vCPU Linux в&nbsp;object_db_eval.json) и&nbsp;предыдущий замер Apple&nbsp;M3&nbsp;Pro MPS.</p>
+<p class="dedup-source-note">Источники: board/PERF.md (NVIDIA L4 CUDA&nbsp;13.0, PyTorch&nbsp;2.14.1, Colab Xeon CPU; *&nbsp;— сборка 412,4&nbsp;с измерена на&nbsp;2&nbsp;vCPU Linux в&nbsp;object_db_eval.json), MatchAnything-ELoFTR на&nbsp;L4&nbsp;— 421&nbsp;мс (CUDA smoke 7693855) и&nbsp;предыдущий замер Apple&nbsp;M3&nbsp;Pro MPS.</p>
 
 <p>Внутри одного запроса каскад дополнительно кэширует пары матчера между ветками <code>geometry</code>, <code>second_source</code>, <code>residual</code> и&nbsp;<code>detail</code>, не&nbsp;прогоняя MatchAnything-ELoFTR повторно по&nbsp;одной и&nbsp;той&nbsp;же миниатюре. Библиотека и&nbsp;полная техническая сводка всех ограничений (<code>docs/PROBLEMS_AND_LIMITS.md</code>) живут в&nbsp;<a href="https://github.com/anvilarth/image-dedup">anvilarth/image-dedup</a>.</p>
 
