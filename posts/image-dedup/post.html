@@ -6,7 +6,7 @@
 <script>(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=(q==="dark"||q==="light")?q:localStorage.getItem("theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Когда две картинки — одна и&nbsp;та&nbsp;же?</title>
-<meta name="description" content="Поиск копий, правок и&nbsp;объектов внутри сцен: каскад SSCD с&nbsp;геометрией (96,30% на&nbsp;112&nbsp;срезах и&nbsp;98,99% на&nbsp;активных 100), двухслойный ObjectDatabase с&nbsp;int8 и&nbsp;H3, гонка 11&nbsp;энкодеров 2025–2026 и&nbsp;механика сбоев моделей.">
+<meta name="description" content="Поиск копий, правок и&nbsp;объектов внутри сцен: каскад SSCD с&nbsp;геометрией (96,30% на&nbsp;112&nbsp;срезах и&nbsp;98,99% на&nbsp;активных 100), двухслойный ObjectDatabase с&nbsp;int8 и&nbsp;H3, гонка 41&nbsp;энкодера 2025–2026 (TIPSv2, C-RADIOv4, DINOv2-SALAD/BoQ, DeepSeek-V4.1, Gemma 4, WeVisOne) и&nbsp;механика сбоев моделей.">
 <link rel="preload" href="/fonts/literata-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <!-- shared-longread-template -->
 <!-- /shared-longread-template -->
@@ -21,7 +21,7 @@
 <main id="article" class="content">
 <p><a href="/blog.html">Все статьи</a></p>
 <header><h1>Когда две картинки — одна и&nbsp;та&nbsp;же?</h1></header>
-<p>Обрезанная фотография может быть копией, хотя почти не&nbsp;похожа на&nbsp;оригинал. Два снимка одной сцены могут выглядеть почти одинаково, хотя это разные кадры. Откройте примеры ниже и&nbsp;посмотрите, как их&nbsp;ранжирует дескриптор копий&nbsp;— а&nbsp;дальше разберём всю конструкцию целиком: как каскад с&nbsp;геометрией доходит до&nbsp;96,30% точных ответов на&nbsp;112&nbsp;срезах (и&nbsp;98,99% на&nbsp;100&nbsp;активных), как из&nbsp;индекса регионов вырастает двухслойная база объектов и&nbsp;сцен для редактирования, что показал замер 11&nbsp;энкодеров 2025–2026&nbsp;годов и&nbsp;почему ни&nbsp;одна нейросеть не&nbsp;закрывает задачу в&nbsp;одиночку.</p>
+<p>Обрезанная фотография может быть копией, хотя почти не&nbsp;похожа на&nbsp;оригинал. Два снимка одной сцены могут выглядеть почти одинаково, хотя это разные кадры. Откройте примеры ниже и&nbsp;посмотрите, как их&nbsp;ранжирует дескриптор копий&nbsp;— а&nbsp;дальше разберём всю конструкцию целиком: как каскад с&nbsp;геометрией доходит до&nbsp;96,30% точных ответов на&nbsp;112&nbsp;срезах (и&nbsp;98,99% на&nbsp;100&nbsp;активных), как из&nbsp;индекса регионов вырастает двухслойная база объектов и&nbsp;сцен для редактирования, что показал замер 41&nbsp;визуального энкодера 2025–2026&nbsp;годов и&nbsp;почему ни&nbsp;одна нейросеть не&nbsp;закрывает задачу в&nbsp;одиночку.</p>
 
 <figure class="dedup-demo" aria-labelledby="map-title">
   <h2 id="map-title">Карта изображений</h2>
@@ -377,129 +377,140 @@
 </section>
 
 <section class="ch" aria-labelledby="frontier">
-<h2 id="frontier">Гонка энкодеров 2025–2026 и&nbsp;двойной банк для редактирования</h2>
-<p>Естественный вопрос после всех ухищрений каскада: «А&nbsp;если просто взять самый свежий визуальный энкодер 2025–2026&nbsp;года или склеить три лучших&nbsp;— может, тогда вообще не&nbsp;нужны ни&nbsp;геометрия, ни&nbsp;два отдельных банка?» Мы проверили это напрямую на&nbsp;NVIDIA&nbsp;L4 (<code>model_bakeoff.json</code>, <code>seed = 42</code>, 542&nbsp;с): прогнали <b>11&nbsp;энкодеров</b> и&nbsp;<b>6&nbsp;мультиэнкодерных фьюжнов</b> (ещё две тяжёлые модели, <code>pe_spatial_base</code> и&nbsp;<code>siglip2_so400m</code>, не&nbsp;уложились в&nbsp;лимит времени) сразу на&nbsp;двух задачах:</p>
+<h2 id="frontier">Гонка 41&nbsp;энкодера 2025–2026 и&nbsp;двойной банк для редактирования</h2>
+<p>Естественный вопрос после всех ухищрений каскада: «А&nbsp;если просто взять самый свежий визуальный энкодер 2025–2026&nbsp;года&nbsp;— <code>TIPSv2</code>, <code>C-RADIOv4</code>, <code>DINOv3</code>, <code>Gemma&nbsp;4&nbsp;ViT</code>, <code>WeVisOne-VL</code>, <code>Qwen3-ViT</code>, <code>DeepSeek-V4.1</code>&nbsp;— или склеить три лучших?» Мы проверили это напрямую на&nbsp;Colab (NVIDIA&nbsp;L4 / A100-40GB / T4, <code>v2-frontier-bakeoff.json</code>, <code>seed = 42</code>): прогнали <b>41&nbsp;энкодер</b> всех актуальных семейств (SSL, multi-teacher дистилляция, spatial-semantic, standalone-башни VLM, VPR и&nbsp;full-VLM эмбеддер <code>Qwen3-VL-Embedding-2B</code>) плюс <b>3&nbsp;абляции</b> и&nbsp;мультиэнкодерные фьюжны сразу на&nbsp;двух задачах:</p>
 <ul>
-<li><b>Банк объектов:</b> те&nbsp;же 60&nbsp;сцен ILIAS (<code>grid51</code>, 3&nbsp;060&nbsp;регионов) + 60&nbsp;LOO-негативов + варианты патч-реранкинга H2/H3 (на&nbsp;всех 11&nbsp;моделях <code>int8</code> совпал с&nbsp;<code>fp16</code> ровно 60/60 по&nbsp;Top-1 и&nbsp;Top-5).</li>
+<li><b>Банк объектов:</b> те&nbsp;же 60&nbsp;сцен ILIAS (<code>grid51</code>, 3&nbsp;060&nbsp;регионов) + 60&nbsp;LOO-негативов + варианты патч-реранкинга H2/H3 (на&nbsp;всех базовых моделях <code>int8</code> совпал с&nbsp;<code>fp16</code> ровно 60/60 по&nbsp;Top-1 и&nbsp;Top-5).</li>
 <li><b>Банк сцен и&nbsp;стресс-тест редактирования:</b> 60&nbsp;сцен × 8&nbsp;детерминированных правок (<code>Scene Core</code> = вставка объекта + закрашивание маской + сдвиг света/цвета, всего 180&nbsp;запросов; плюс 9%-кроп, флип/поворот, размытие+JPEG+пикселизация, скетч и&nbsp;маленькая вставка ~8% на&nbsp;чужом фоне <code>pasted_inset_foreign_bg</code>) плюс 60&nbsp;негативных пар в&nbsp;одинаковом 46%-интерфейсном шаблоне.</li>
 </ul>
 
 <figure class="dedup-fig">
-  <svg viewBox="0 0 740 278" role="img" aria-label="Сравнение 11 энкодеров 2025–2026 по двум осям: качество банка сцен (0% FA) против качества банка объектов (лучший Top-1 на ILIAS)">
-    <text x="14" y="18" class="svg-mono" font-size="11">ПОЧЕМУ БАНК ОБЪЕКТОВ И БАНК СЦЕН НУЖДАЮТСЯ В РАЗНЫХ ЭНКОДЕРАХ (MODEL_BAKEOFF.JSON)</text>
+  <svg viewBox="0 0 740 286" role="img" aria-label="Сравнение лидеров среди 41 энкодера 2025–2026 по двум осям: качество банка сцен (0% FA) против качества локализации объектов (IoU >= 0,5 на ILIAS)">
+    <text x="14" y="18" class="svg-mono" font-size="11">ЛИДЕРЫ СРЕДИ 41 ЭНКОДЕРА 2025–2026: ОБЪЕКТНАЯ ЛОКАЛИЗАЦИЯ ПРОТИВ БАНКА СЦЕН</text>
 
-    <!-- Plot frame: x in [72..690] maps Scene 0%FA raw [70%..100%], y in [42..228] maps ILIAS Best Top-1 [36..58] -->
-    <rect x="72" y="34" width="620" height="190" rx="6" class="svg-box"/>
+    <!-- Plot frame: x in [72..692] maps Scene 0%FA raw [65%..100%], y in [36..226] maps ILIAS IoU>=0.5 [4..48] -->
+    <rect x="72" y="34" width="620" height="192" rx="6" class="svg-box"/>
 
-    <!-- Grid lines Y: 40, 45, 50, 55 -->
-    <line x1="72" y1="192" x2="692" y2="192" class="svg-line" stroke-dasharray="3 4"/>
-    <text x="64" y="196" text-anchor="end" class="svg-mono" font-size="10">40</text>
-    <line x1="72" y1="147" x2="692" y2="147" class="svg-line" stroke-dasharray="3 4"/>
-    <text x="64" y="151" text-anchor="end" class="svg-mono" font-size="10">45</text>
-    <line x1="72" y1="102" x2="692" y2="102" class="svg-line" stroke-dasharray="3 4"/>
-    <text x="64" y="106" text-anchor="end" class="svg-mono" font-size="10">50</text>
-    <line x1="72" y1="57" x2="692" y2="57" class="svg-line" stroke-dasharray="3 4"/>
-    <text x="64" y="61" text-anchor="end" class="svg-mono" font-size="10">55</text>
+    <!-- Grid lines Y (IoU>=0.5): 10, 20, 30, 40 -->
+    <!-- Formula: y = 226 - (iou - 4) / 44 * 190 -->
+    <line x1="72" y1="200" x2="692" y2="200" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="64" y="204" text-anchor="end" class="svg-mono" font-size="10">10</text>
+    <line x1="72" y1="157" x2="692" y2="157" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="64" y="161" text-anchor="end" class="svg-mono" font-size="10">20</text>
+    <line x1="72" y1="114" x2="692" y2="114" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="64" y="118" text-anchor="end" class="svg-mono" font-size="10">30</text>
+    <line x1="72" y1="71" x2="692" y2="71" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="64" y="75" text-anchor="end" class="svg-mono" font-size="10">40</text>
 
-    <!-- Grid lines X: 75%, 80%, 85%, 90%, 95%, 100% -->
-    <!-- Formula: x = 72 + (val - 72) / 28 * 600 -->
-    <line x1="136" y1="34" x2="136" y2="224" class="svg-line" stroke-dasharray="3 4"/>
-    <text x="136" y="239" text-anchor="middle" class="svg-mono" font-size="10">75%</text>
-    <line x1="243" y1="34" x2="243" y2="224" class="svg-line" stroke-dasharray="3 4"/>
-    <text x="243" y="239" text-anchor="middle" class="svg-mono" font-size="10">80%</text>
-    <line x1="351" y1="34" x2="351" y2="224" class="svg-line" stroke-dasharray="3 4"/>
-    <text x="351" y="239" text-anchor="middle" class="svg-mono" font-size="10">85%</text>
-    <line x1="458" y1="34" x2="458" y2="224" class="svg-line" stroke-dasharray="3 4"/>
-    <text x="458" y="239" text-anchor="middle" class="svg-mono" font-size="10">90%</text>
-    <line x1="565" y1="34" x2="565" y2="224" class="svg-line" stroke-dasharray="3 4"/>
-    <text x="565" y="239" text-anchor="middle" class="svg-mono" font-size="10">95%</text>
-    <line x1="672" y1="34" x2="672" y2="224" class="svg-line" stroke-dasharray="3 4"/>
-    <text x="672" y="239" text-anchor="middle" class="svg-mono" font-size="10">100%</text>
+    <!-- Grid lines X (Scene 0%FA): 70%, 80%, 90%, 100% -->
+    <!-- Formula: x = 72 + (val - 65) / 35 * 600 -->
+    <line x1="158" y1="34" x2="158" y2="226" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="158" y="241" text-anchor="middle" class="svg-mono" font-size="10">70%</text>
+    <line x1="329" y1="34" x2="329" y2="226" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="329" y="241" text-anchor="middle" class="svg-mono" font-size="10">80%</text>
+    <line x1="501" y1="34" x2="501" y2="226" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="501" y="241" text-anchor="middle" class="svg-mono" font-size="10">90%</text>
+    <line x1="672" y1="34" x2="672" y2="226" class="svg-line" stroke-dasharray="3 4"/>
+    <text x="672" y="241" text-anchor="middle" class="svg-mono" font-size="10">100%</text>
 
-    <!-- Axis titles -->
-    <text x="382" y="256" text-anchor="middle" class="svg-muted" font-size="11">Банк сцен: Scene Core Recall при 0% FA (сырой, %)</text>
-    <text x="20" y="130" text-anchor="middle" class="svg-muted" font-size="11" transform="rotate(-90 20 130)">Банк объектов: ILIAS Top-1 (из 60)</text>
+    <text x="382" y="258" text-anchor="middle" class="svg-muted" font-size="11">Банк сцен: Scene Core Recall при 0% FA (сырой, %)</text>
+    <text x="20" y="130" text-anchor="middle" class="svg-muted" font-size="11" transform="rotate(-90 20 130)">Банк объектов: ILIAS IoU ≥ 0,5 (из 60)</text>
 
-    <!-- Points: y = 228 - (t1 - 36) * 9 -->
-    <!-- C-RADIOv3-B: x=75.0 -> 136, y=56 -> 48 -->
-    <circle cx="136" cy="48" r="7" class="svg-bar-accent"/>
-    <text x="147" y="46" class="svg-ink" font-size="11" font-weight="600">C-RADIOv3-B (56/60 · 35 IoU)</text>
+    <!-- TIPSv2-Large: x=86.7 -> 444, y=44 -> 53 -->
+    <circle cx="444" cy="53" r="7.5" class="svg-bar-accent"/>
+    <text x="455" y="51" class="svg-ink" font-size="11" font-weight="600">TIPSv2-Large (44 IoU · 49 0%FA)</text>
 
-    <!-- MegaLoc: x=98.3 -> 636, y=55 -> 57 -->
-    <circle cx="636" cy="57" r="7" class="svg-bar-accent"/>
-    <text x="625" y="51" text-anchor="end" class="svg-ink" font-size="11" font-weight="600">MegaLoc (8 448-d · 12 IoU)</text>
+    <!-- TIPSv2-Base: x=82.2 -> 367, y=43 -> 58 -->
+    <circle cx="367" cy="58" r="7" class="svg-bar-accent"/>
+    <text x="357" y="56" text-anchor="end" class="svg-ink" font-size="11" font-weight="600">TIPSv2-Base 86M (43 IoU · 57 T1)</text>
 
-    <!-- DINOv2-reg-small: x=88.9 -> 434, y=54 -> 66 -->
-    <circle cx="434" cy="66" r="5.5" class="svg-bar-accent"/>
-    <text x="444" y="63" class="svg-ink" font-size="10.5">dinov2-reg-S (54)</text>
+    <!-- C-RADIOv4-SO400M NaFlex: x=78.9 -> 310, y=39 -> 75 -->
+    <circle cx="310" cy="75" r="6" class="svg-bar-accent"/>
+    <text x="300" y="79" text-anchor="end" class="svg-ink" font-size="10.5">C-RADIOv4-SO400M (39 IoU · 57 S1)</text>
 
-    <!-- PE-Core-B: x=86.7 -> 387, y=54 -> 66 -->
-    <circle cx="387" cy="66" r="5" class="svg-bar-muted"/>
-    <text x="378" y="63" text-anchor="end" class="svg-muted" font-size="10.5">PE-Core-B (54)</text>
+    <!-- C-RADIOv3-B: x=75.0 -> 243, y=35 -> 92 -->
+    <circle cx="243" cy="92" r="5" class="svg-bar-muted"/>
+    <text x="233" y="96" text-anchor="end" class="svg-muted" font-size="10">C-RADIOv3-B (35)</text>
 
-    <!-- DINOv2-small: x=87.8 -> 411, y=53 -> 75 -->
-    <circle cx="411" cy="75" r="5.5" class="svg-bar-accent"/>
-    <text x="421" y="83" class="svg-ink" font-size="10.5">dinov2-S (53 · 32 IoU)</text>
+    <!-- DINOv2-small: x=87.8 -> 463, y=32 -> 105 -->
+    <circle cx="463" cy="105" r="5.5" class="svg-bar-accent"/>
+    <text x="473" y="103" class="svg-ink" font-size="10.5">dinov2-small 22M (32 IoU)</text>
 
-    <!-- DINOv2-reg-base: x=82.2 -> 291, y=53 -> 75 -->
-    <circle cx="291" cy="75" r="5.5" class="svg-bar-accent"/>
-    <text x="301" y="79" class="svg-ink" font-size="10.5">dinov2-reg-B (53 · 32 IoU)</text>
+    <!-- DINOv3-L: x=83.3 -> 386, y=31 -> 109 -->
+    <circle cx="386" cy="109" r="4.5" class="svg-bar-muted"/>
+    <text x="376" y="113" text-anchor="end" class="svg-muted" font-size="10">DINOv3-L (31)</text>
 
-    <!-- SigLIP 2 Base: x=81.1 -> 267, y=53 -> 75 -->
-    <circle cx="267" cy="75" r="5" class="svg-bar-muted"/>
-    <text x="258" y="79" text-anchor="end" class="svg-muted" font-size="10.5">SigLIP 2-B (53 · 40 0%FA)</text>
+    <!-- DeepSeek-V4.1 ViT: x=87.2 -> 453, y=29 -> 118 -->
+    <circle cx="453" cy="118" r="5.5" class="svg-bar-accent"/>
+    <text x="463" y="123" class="svg-ink" font-size="10.5">DeepSeek-V4.1 ViT (29 IoU · 57 T1)</text>
 
-    <!-- DINOv3-B: x=84.4 -> 338, y=52 -> 84 -->
-    <circle cx="338" cy="84" r="5" class="svg-bar-muted"/>
-    <text x="347" y="96" class="svg-muted" font-size="10">DINOv3-B (52 · 30% UI FA)</text>
+    <!-- Gemma 4 167M: x=81.7 -> 358, y=9 -> 204 -->
+    <circle cx="358" cy="204" r="4.5" class="svg-bar-muted"/>
+    <text x="348" y="208" text-anchor="end" class="svg-muted" font-size="10">Gemma 4 ViT (9 IoU · 95% UI FA)</text>
 
-    <!-- DINOv3-S: x=91.7 -> 494, y=50 -> 102 -->
-    <circle cx="494" cy="102" r="5" class="svg-bar-muted"/>
-    <text x="503" y="106" class="svg-muted" font-size="10">DINOv3-S (50)</text>
+    <!-- WeVisOne-VL: x=70.6 -> 168, y=13 -> 187 -->
+    <circle cx="168" cy="187" r="4.5" class="svg-bar-muted"/>
+    <text x="178" y="191" class="svg-muted" font-size="10">WeVisOne-VL ViT (13 IoU)</text>
 
-    <!-- DINOv3-ConvNeXt-T: x=81.1 -> 267, y=47 -> 129 -->
-    <circle cx="267" cy="129" r="4.5" class="svg-bar-muted"/>
-    <text x="276" y="133" class="svg-muted" font-size="10">DINOv3-ConvNeXt (47)</text>
+    <!-- SSCD R50: x=93.3 -> 557, y=9 -> 204 -->
+    <circle cx="557" cy="204" r="6.5" class="svg-bar-accent"/>
+    <text x="557" y="192" text-anchor="middle" class="svg-ink" font-size="10.5" font-weight="600">SSCD (93,3% · 538 Б)</text>
 
-    <!-- SSCD R50: x=93.3 -> 529, y=38 -> 210 -->
-    <circle cx="529" cy="210" r="6.5" class="svg-bar-accent"/>
-    <text x="539" y="213" class="svg-ink" font-size="11" font-weight="600">SSCD (93,3% сцен · 538 Б)</text>
+    <!-- MegaLoc: x=98.3 -> 643, y=12 -> 191 -->
+    <circle cx="643" cy="191" r="5.5" class="svg-bar-muted"/>
+    <text x="633" y="183" text-anchor="end" class="svg-muted" font-size="10">MegaLoc (98,3%)</text>
 
-    <text x="14" y="272" class="svg-mono" font-size="10">Акцентные точки — лидеры ролей и встроенные в image-dedup модели без внешних зависимостей.</text>
+    <!-- DINOv2-SALAD / BoQ: x=100.0 -> 672, y=11 -> 196 -->
+    <circle cx="672" cy="196" r="7" class="svg-bar-accent"/>
+    <text x="662" y="216" text-anchor="end" class="svg-ink" font-size="10.5" font-weight="600">SALAD / BoQ (100,0% · 11 IoU)</text>
+
+    <text x="14" y="278" class="svg-mono" font-size="10">Разрыв между правым нижним (банк сцен) и верхним центром (объекты) сохраняется даже на 41 энкодере 2026 года.</text>
   </svg>
-  <figcaption>Разделение специализаций у&nbsp;11&nbsp;энкодеров 2025–2026: <code>C-RADIOv3-B</code> и&nbsp;<code>DINOv2</code> ведут по&nbsp;локализации объектов, <code>MegaLoc</code> и&nbsp;<code>SSCD</code> доминируют в&nbsp;банке сцен, а&nbsp;компактный универсальный победитель отсутствует (<code>model_bakeoff.json</code>).</figcaption>
+  <figcaption>Карта специализаций среди 41&nbsp;энкодера 2025–2026: Google DeepMind <code>TIPSv2</code> (Apache-2.0) резко пробил потолок локализации объектов до&nbsp;<b>43–44/60 IoU≥0,5</b>, а&nbsp;VPR-агрегаторы <code>DINOv2-SALAD</code> и&nbsp;<code>DINOv2-BoQ</code> выбили идеальные <b>100,0% / 100,0%</b> на&nbsp;банке сцен (<code>v2-frontier-bakeoff.json</code>).</figcaption>
 </figure>
 
-<div class="dedup-table" tabindex="0" role="region" aria-label="Сравнение 11 энкодеров 2025–2026 и ключевых фьюжнов на NVIDIA L4">
-<table><thead><tr><th>Энкодер / Фьюжн</th><th>Б/рег (<code>int8</code>)</th><th>Сборка L4</th><th>ILIAS S1 T1 / R@5 / 0%FA</th><th>ILIAS RR T1 / IoU≥0,5 / 0%FA</th><th>Сцены R@1 / 0%FA</th><th>Вставка (inset)</th><th>UI 46% FA (RAW→BG)</th></tr></thead>
+<div class="dedup-table" tabindex="0" role="region" aria-label="Ключевые представители 41 энкодера 2025–2026 на ILIAS и банке сцен">
+<table><thead><tr><th>Энкодер (лицензия)</th><th>Dim / Парам.</th><th>ILIAS S1 T1 / R@5</th><th>Best T1 / IoU≥0,5 / 0%FA</th><th>Сцены R@1 / 0%FA</th><th>8&nbsp;правок (ср.)</th><th>UI 46% FA (RAW→BG)</th></tr></thead>
 <tbody>
-<tr><td><b><code>C-RADIOv3-B</code></b> (<code>timm</code>)</td><td>794</td><td>70,7&nbsp;с</td><td><b>56</b> / 58 / 31</td><td><b>55 / 35</b> / 39 (<code>h2+h3</code>)</td><td>97,2% / 75,0%</td><td>1,7%</td><td>0,0 → 0,0%</td></tr>
-<tr><td><b><code>MegaLoc</code></b> (<code>torch.hub</code>)</td><td>8&nbsp;474</td><td>9,6&nbsp;с</td><td>55 / <b>60</b> / 38</td><td>— (12/60 S1 IoU)</td><td><b>100,0% / 98,3%</b></td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
-<tr><td><b><code>SSCD</code> R50</b> (встроен)</td><td>538</td><td>15,7&nbsp;с</td><td>38 / 45 / 24</td><td>— (9/60 S1 IoU)</td><td><b>100,0% / 93,3%</b></td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
-<tr><td><code>dinov2-small</code> (встроен)</td><td>410</td><td>7,8&nbsp;с</td><td>48 / 58 / 31</td><td>53 / <b>32</b> / 35 (<code>h3</code>)</td><td>98,9% / 87,8%</td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
-<tr><td><code>dinov2-reg-small</code> (встроен)</td><td>410</td><td><b>7,1&nbsp;с</b></td><td>49 / 56 / 29</td><td><b>54</b> / 30 / 33 (<code>h3</code>)</td><td>97,2% / 88,9%</td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
-<tr><td><code>dinov2-reg-base</code> (встроен)</td><td>794</td><td>13,1&nbsp;с</td><td>47 / 57 / 26</td><td>53 / <b>32</b> / <b>40</b> (<code>h2+h3</code>)</td><td>96,1% / 82,2%</td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
-<tr><td><code>siglip2-base</code> (встроен)</td><td>794</td><td>10,8&nbsp;с</td><td>53 / 57 / <b>40</b></td><td>51 / 24 / 33 (без H3)</td><td>93,9% / 81,1%</td><td>0,0%</td><td>6,7 → 0,0%</td></tr>
-<tr><td><code>DINOv3 ViT-S</code> (<code>timm</code>)</td><td>410</td><td>9,3&nbsp;с</td><td>50 / 55 / 22</td><td>48 / 29 / 33 (<code>h3</code>)</td><td><b>100,0%</b> / 91,7%</td><td>0,0%</td><td>10,0 → 0,0%</td></tr>
-<tr><td><code>DINOv3 ViT-B</code> (<code>timm</code>)</td><td>794</td><td>17,1&nbsp;с</td><td>52 / 57 / 39</td><td>51 / 31 / 35 (<code>h3_fg</code>)</td><td><b>100,0%</b> / 84,4%</td><td>0,0%</td><td><b>30,0</b> → 0,0%</td></tr>
-<tr><td><code>DINOv3 ConvNeXt-T</code></td><td>794</td><td>7,7&nbsp;с</td><td>47 / 54 / 16</td><td>42 / 15 / 22 (<code>h2+h3</code>)</td><td>97,8% / 81,1%</td><td>0,0%</td><td>0,0 → 0,0%</td></tr>
-<tr><td><code>PE-Core Base</code> (<code>timm</code>)</td><td>794</td><td>13,3&nbsp;с</td><td>53 / 58 / 39</td><td>54 / 26 / 34 (<code>h2_mutual</code>)</td><td>97,2% / 86,7%</td><td>1,7%</td><td>3,3 → 0,0%</td></tr>
-<tr><td><b>Фьюжн <code>obj+sscd</code></b> (raw)</td><td>—</td><td>—</td><td>55 / 58 / 37</td><td>— (24/60 S1 IoU)</td><td><b>100,0%</b> / 85,6%</td><td>0,0%</td><td>0,0%</td></tr>
-<tr><td><b>Фьюжн <code>triple</code></b> (raw / +BG)</td><td>—</td><td>—</td><td><b>56</b> / 58 / <b>40</b></td><td>— (17/60 S1 IoU)</td><td><b>100,0%</b> / 91,7%</td><td>0,0%</td><td>0,0%</td></tr>
+<tr><td><b><code>TIPSv2-Large</code></b> (Apache-2.0, <code>[frontier]</code>)</td><td>1024 / 304M</td><td>55 / 58</td><td>56 / <b>44</b> / <b>49</b></td><td>96,1% / 86,7%</td><td>83,5%</td><td>5,0 → 0,0%</td></tr>
+<tr><td><b><code>TIPSv2-Base</code></b> (Apache-2.0, <code>[frontier]</code>)</td><td>768 / 86M</td><td>51 / 58</td><td><b>57</b> / <b>43</b> / 42</td><td>97,8% / 82,2%</td><td>83,1%</td><td><b>0,0</b> → 0,0%</td></tr>
+<tr><td><code>TIPSv2-SO400M</code> (Apache-2.0)</td><td>1152 / 413M</td><td>55 / 58</td><td>56 / 42 / 48</td><td>96,7% / 86,1%</td><td>84,0%</td><td>1,7 → 0,0%</td></tr>
+<tr><td><b><code>C-RADIOv4-SO400M</code></b> (NaFlex / HF)</td><td>1152 / 431M</td><td><b>57</b> / 58</td><td>55 / 39 / 47</td><td>96,7% / 78,9%</td><td>85,6%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>C-RADIOv3-B</code> (предыдущий лидер)</td><td>768 / 90M</td><td>56 / 58</td><td>55 / 35 / 40</td><td>97,2% / 75,0%</td><td>85,0%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>Web-SSL DINO 300M</code> (CC-BY-NC)</td><td>1024 / 300M</td><td>53 / 58</td><td>52 / 33 / 40</td><td>96,1% / 76,7%</td><td>85,6%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>dinov2-small</code> (Apache-2.0, default)</td><td>384 / 22M</td><td>48 / 58</td><td>53 / 32 / 37</td><td>98,9% / 87,8%</td><td>85,0%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>dinov2-reg-base</code> (Apache-2.0, встроен)</td><td>768 / 86M</td><td>47 / 57</td><td>54 / 32 / 40</td><td>96,1% / 82,2%</td><td>83,5%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>DINOv3 ViT-L</code> (custom)</td><td>1024 / 303M</td><td>50 / 57</td><td>53 / 31 / 38</td><td><b>100,0%</b> / 83,3%</td><td><b>87,1%</b></td><td>3,3 → 0,0%</td></tr>
+<tr><td><code>EUPE ViT-B / S</code> (FAIR NC, DINOv3+PE)</td><td>768 / 86M</td><td>50 / 57</td><td>54 / 30 / 35</td><td>98,9% / 85,0%</td><td>85,4%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><b><code>DeepSeek-V4.1 ViT</code></b> (MIT, VLM tower)</td><td>1024 / 485M</td><td>52 / 58</td><td><b>57</b> / 29 / 45</td><td>98,3% / 87,2%</td><td>83,8%</td><td>16,7 → 0,0%</td></tr>
+<tr><td><code>PE-Core Large</code> (Apache-2.0)</td><td>1024 / 316M</td><td><b>57</b> / 58</td><td>54 / 23 / 41</td><td>94,4% / 64,4%</td><td>85,8%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><code>PE-Spatial Large</code> (Apache-2.0, база SAM&nbsp;3)</td><td>1024 / 304M</td><td>30 / 43</td><td>41 / 25 / 33</td><td>99,4% / 85,6%</td><td>81,2%</td><td><b>71,7</b> → 0,0%</td></tr>
+<tr><td><code>MoonViT-SO-400M</code> (MIT, Kimi-VL)</td><td>1152 / 417M</td><td>49 / 54</td><td>49 / 24 / 33</td><td>97,2% / 80,6%</td><td>81,5%</td><td>11,7 → 0,0%</td></tr>
+<tr><td><code>FG-CLIP 2 SO400M</code> (Apache-2.0)</td><td>1152 / 400M</td><td>55 / 58</td><td>56 / 22 / 41</td><td>95,6% / 81,7%</td><td>82,7%</td><td>3,3 → 0,0%</td></tr>
+<tr><td><code>SigLIP 2 SO400M NaFlex</code> (Apache-2.0)</td><td>1152 / 428M</td><td>56 / 58</td><td><b>57</b> / 19 / 44</td><td>93,3% / 75,0%</td><td>80,4%</td><td>13,3 → 0,0%</td></tr>
+<tr><td><code>Qwen3-ViT 306M</code> (last → <b>L-4/L-2</b>)</td><td>1024 / 333M</td><td>44→<b>52</b> / 50→<b>57</b></td><td>47 / 24 / 39</td><td>88,9% / 51,1%</td><td>73,5%</td><td><b>76,7</b> → 0,0%</td></tr>
+<tr><td><code>WeVisOne-VL 2B</code> ViT (Apache-2.0, SFT)</td><td>2048 / 407M</td><td>28 / 40</td><td>32 / 13 / 13</td><td>90,0% / 70,6%</td><td>65,6%</td><td>31,7 → 0,0%</td></tr>
+<tr><td><code>Gemma 4 ViT 167M / 570M</code> (Apache-2.0)</td><td>768 / 167M</td><td>20 / 25</td><td>19 / 9 / 9</td><td>95,6% / 81,7%</td><td>74,4%</td><td><b>95,0</b> → 0,0%</td></tr>
+<tr><td><b><code>DINOv2-SALAD</code> / <code>BoQ</code></b> (MIT, VPR)</td><td>8448 / 12288</td><td>39–51 / 48–55</td><td>51 / 11 / 31</td><td><b>100,0% / 100,0%</b></td><td><b>86,9%</b></td><td><b>0,0</b> → 0,0%</td></tr>
+<tr><td><code>MegaLoc</code> (MIT, VPR)</td><td>8448 / 86M</td><td>55 / <b>60</b></td><td>55 / 12 / 38</td><td><b>100,0%</b> / 98,3%</td><td>86,9%</td><td>0,0 → 0,0%</td></tr>
+<tr><td><b><code>SSCD R50</code></b> (MIT, встроен, 538&nbsp;Б/кадр)</td><td>512 / 25M</td><td>38 / 45</td><td>38 / 9 / 24</td><td><b>100,0%</b> / 93,3%</td><td>86,0%</td><td><b>0,0</b> → 0,0%</td></tr>
+<tr><td><code>Qwen3-VL-Embedding-2B</code> (2B full VLM)</td><td>2048 (MRL 512)</td><td>45 / 51*</td><td>— (1&nbsp;век/кадр)</td><td>95,6% / 85,0%</td><td>84,8%</td><td>0,0 → 0,0%</td></tr>
 </tbody></table>
 </div>
-<p class="dedup-source-note">Источник: model_bakeoff.json (NVIDIA L4, seed = 42, 11&nbsp;энкодеров + 6&nbsp;фьюжнов; Б/рег включает 24&nbsp;Б метаданных рамки). Тройной фьюжн (0,50&nbsp;C-RADIOv3-B + 0,25&nbsp;MegaLoc + 0,25&nbsp;SSCD) даёт 420/420 (100,0%) по&nbsp;всем 7&nbsp;не-inset правкам и&nbsp;47/60 при 5%&nbsp;FA на&nbsp;ILIAS.</p>
+<p class="dedup-source-note">Источник: v2-frontier-bakeoff.json (41&nbsp;модель + 3&nbsp;абляции, seed = 42; * для Qwen3-VL-Embedding-2B показан full-frame ILIAS по&nbsp;1&nbsp;вектору на&nbsp;кадр, при сжатии MRL до&nbsp;512-d SceneCore сохраняет 95,6%). Полный 41-модельный список и&nbsp;протокол лежат в&nbsp;image-dedup-papers/notes/v2-frontier-bakeoff-report.md.</p>
 
-<h3>Потолок глобальных энкодеров</h3>
-<p>Замер дал два жёстких эмпирических вывода, которые закрывают спор «просто возьмём модель побольше»:</p>
+<h3>Потолок глобальных энкодеров и&nbsp;почему провалились VLM-башни</h3>
+<p>Гонка 41&nbsp;энкодера дала четыре жёстких эмпирических вывода, которые закрывают спор «просто возьмём самый новый ViT побольше»:</p>
 <ul>
-<li><b>Вклеенный объект на&nbsp;чужом фоне (~8% площади, <code>pasted_inset_foreign_bg</code>).</b> Все 11&nbsp;глобальных энкодеров провалились с&nbsp;<b>0,0%–1,7%</b> R@1, а&nbsp;все 6&nbsp;фьюжнов&nbsp;— ровно с&nbsp;<b>0,0%</b>. Даже если нарезать сам запрос на&nbsp;29&nbsp;окон (<code>inset_multi_region_query</code>), <code>dinov2-small</code> вытягивает только 10,0% (6/60), <code>dinov2-reg-base</code>&nbsp;— 11,7%, а&nbsp;<code>C-RADIOv3-B</code>&nbsp;— 20,0%. Для сравнения: каскад <code>dedup.Index</code> с&nbsp;вычитанием фона и&nbsp;масочной проверкой <code>pasted</code> держит 96,5% на&nbsp;<code>23.inset</code>.</li>
-<li><b>Одинаковые шаблоны UI (46% площади кадра).</b> Сырой <code>DINOv3 ViT-B</code> пропустил <b>30,0% ложных срабатываний</b> (18/60), <code>DINOv3 ViT-S</code>&nbsp;— 10,0%, <code>SigLIP 2 Base</code>&nbsp;— 6,7%. Фоновая нормализация <code>+BG</code> обнулила синтетический 46%-шаблон, но&nbsp;на&nbsp;реальных 80%-шаблонах (<code>domain.*_other</code> в&nbsp;<code>report.json</code>) даже после <code>+BG</code> всё равно остаются 84&nbsp;ложных слияния.</li>
+<li><b><code>TIPSv2</code> (Google DeepMind, CVPR&nbsp;2026, Apache-2.0) — безоговорочный #1 по&nbsp;объектам.</b> Даже компактный <code>TIPSv2-Base</code> (86M) обошёл <code>C-RADIOv4-H</code> (652M), <code>DINOv3-H+</code> (840M) и&nbsp;<code>SigLIP&nbsp;2 SO400M</code>, выбив <b>57/60&nbsp;Top-1</b>, <b>43/60&nbsp;IoU≥0,5</b> и&nbsp;<b>0,0%&nbsp;UI&nbsp;FA</b>; а&nbsp;<code>TIPSv2-Large</code> поднял планку до&nbsp;<b>44/60&nbsp;IoU≥0,5</b> и&nbsp;<b>49/60 при 0%&nbsp;FA</b>. Секрет в&nbsp;обучении: <code>iBOT++</code> даёт резкие пространственные патчи, а&nbsp;многоуровневые текстовые описания&nbsp;— чистую сепарацию экземпляров. Оба энкодера добавлены в&nbsp;<code>image-dedup[frontier]</code>.</li>
+<li><b>Два разных механизма провала VLM-башен (доказано срезом слоёв A1).</b> У&nbsp;<code>Qwen3-ViT-306M</code> (который стартовал с&nbsp;SigLIP&nbsp;2) последний слой просел до&nbsp;44/60&nbsp;T1 и&nbsp;76,7%&nbsp;UI&nbsp;FA, но&nbsp;<b>промежуточные слои <code>L-4</code> и&nbsp;<code>L-2</code> мгновенно вернули 52/60&nbsp;T1 (+8), 57/60&nbsp;R@5 и&nbsp;34/60 при 0%&nbsp;FA (+12)</b>&nbsp;— LLM-лосс ломает именно последние 2–4&nbsp;слоя. У&nbsp;<code>Gemma&nbsp;4&nbsp;ViT&nbsp;167M</code> (обученного с&nbsp;нуля вместе с&nbsp;LLM) инстанс-геометрии нет ни&nbsp;на&nbsp;одном слое (на&nbsp;288&nbsp;px: <code>L-8</code>&nbsp;5/60, <code>L-4</code>&nbsp;11/60, <code>L-2</code>&nbsp;12/60, <code>last</code>&nbsp;10/60). У&nbsp;<code>WeVisOne-VL&nbsp;2B</code> Stage-2 SFT на&nbsp;детекцию/OCR дополнительно роняет инстанс-поиск с&nbsp;44 до&nbsp;28/60. Единственное яркое исключение среди VLM-башен&nbsp;— <b><code>DeepSeek-V4.1 ViT</code> (MIT)</b>: 57/60&nbsp;RR&nbsp;Top-1 и&nbsp;87,2%&nbsp;SceneCore при 0%&nbsp;FA.</li>
+<li><b>Вклеенный объект на&nbsp;чужом фоне (~8% площади, <code>pasted_inset_foreign_bg</code>).</b> Все 41&nbsp;глобальных энкодера провалились с&nbsp;<b>0,0%–1,7%</b> R@1. Даже 29-оконный запрос по&nbsp;композитному кадру вытягивает максимум <b>18,3%</b> (11/60) у&nbsp;<code>C-RADIOv4-SO400M</code> и&nbsp;<b>13,3%</b> (8/60) у&nbsp;<code>TIPSv2-SO400M</code>. Для сравнения: каскад <code>dedup.Index</code> с&nbsp;вычитанием фона и&nbsp;масочной проверкой <code>pasted</code> держит 96,5% на&nbsp;<code>23.inset</code>.</li>
+<li><b>Одинаковые шаблоны UI (46% площади кадра).</b> Сырые VLM и&nbsp;spatial-энкодеры массово склеивают пустую рамку интерфейса: <code>Gemma&nbsp;4&nbsp;ViT</code>&nbsp;— <b>95,0% FA</b>, <code>Qwen3-ViT</code>&nbsp;— <b>76,7%</b>, <code>PE-Spatial</code>&nbsp;— <b>71,7–73,3%</b>, <code>DINOv3-B</code>&nbsp;— <b>30,0%</b>. Фоновая нормализация <code>+BG</code> обнулила синтетический 46%-шаблон ровно до&nbsp;<b>0,0% на&nbsp;всех 41&nbsp;моделях без исключения</b>, но&nbsp;на&nbsp;реальных 80%-шаблонах (<code>domain.*_other</code> в&nbsp;<code>report.json</code>) даже после <code>+BG</code> всё равно остаются 84&nbsp;ложных слияния.</li>
 </ul>
 
 <h3>Двойной банк объектов и&nbsp;сцен для редактирования</h3>
-<p>Раз у&nbsp;объектов и&nbsp;сцен разные лидеры&nbsp;— и&nbsp;разная цена хранения&nbsp;— объединять их&nbsp;в&nbsp;один вектор невыгодно. Для 51&nbsp;окна на&nbsp;кадр <code>MegaLoc</code> (8&nbsp;474&nbsp;Б/регион) сожжёт 432&nbsp;КБ на&nbsp;один кадр и&nbsp;не&nbsp;умеет патч-локализацию (12/60&nbsp;IoU), а&nbsp;для целой сцены достаточно ровно <b>одного</b> вектора. Причём встроенный <code>SSCD</code> оказался вторым в&nbsp;мире банком сцен после <code>MegaLoc</code>: <b>100,0% R@1</b> (180/180), <b>93,3% при 0%&nbsp;FA</b> и&nbsp;<b>100,0% при 5%&nbsp;FA</b> всего за&nbsp;<b>538&nbsp;Б/кадр</b> в&nbsp;<code>int8</code>.</p>
-<p>Поэтому в&nbsp;<code>ObjectDatabase</code> (схема&nbsp;v2, ноль новых обязательных зависимостей) рядом с&nbsp;банком объектов (<code>dinov2-small</code>, закреплённые <code>dinov2-reg-small</code>, <code>dinov2-reg-base</code> и&nbsp;<code>siglip2-base</code> + H3) живёт отдельный <b>банк сцен</b> (<code>scene_encoder="sscd"</code> или <code>"same"</code> за&nbsp;0&nbsp;лишних байт). Сверху работают четыре операции для пайплайнов редактирования:</p>
+<p>Раз у&nbsp;объектов и&nbsp;сцен разные лидеры&nbsp;— и&nbsp;разная цена хранения&nbsp;— объединять их&nbsp;в&nbsp;один вектор невыгодно. Для 51&nbsp;окна на&nbsp;кадр <code>DINOv2-SALAD</code> (8&nbsp;448-d) или <code>DINOv2-BoQ</code> (12&nbsp;288-d) сожгут 430–630&nbsp;КБ на&nbsp;кадр и&nbsp;не&nbsp;умеют патч-локализацию (8–11/60&nbsp;IoU), а&nbsp;для целой сцены достаточно ровно <b>одного</b> вектора. Причём на&nbsp;банке сцен <code>SALAD</code> и&nbsp;<code>BoQ</code> выбили идеальные <b>100,0% / 100,0% при 0%&nbsp;FA</b>, а&nbsp;встроенный <code>SSCD</code> держит <b>100,0% R@1</b> и&nbsp;<b>93,3% при 0%&nbsp;FA</b> всего за&nbsp;<b>538&nbsp;Б/кадр</b> в&nbsp;<code>int8</code> (в&nbsp;16–24× компактнее).</p>
+<p>Поэтому в&nbsp;<code>ObjectDatabase</code> (схема&nbsp;v2, ноль новых обязательных зависимостей) рядом с&nbsp;банком объектов (встроенные <code>dinov2-small</code>, <code>dinov2-reg-small</code>, <code>dinov2-reg-base</code>, <code>siglip2-base</code> или опциональные <code>tipsv2-base</code>/<code>tipsv2-large</code> через <code>image-dedup[frontier]</code> + H3) живёт отдельный <b>банк сцен</b> (<code>scene_encoder="sscd"</code> или <code>"same"</code> за&nbsp;0&nbsp;лишних байт). Сверху работают четыре операции для пайплайнов редактирования:</p>
 <ul>
 <li><b><code>search_scenes(query)</code></b> находит исходную сцену даже после добавления/удаления объектов, маски и&nbsp;цветокоррекции (с&nbsp;<code>register_scene</code> и&nbsp;anti-bridge кластеризацией <code>auto_cluster_scenes</code>).</li>
 <li><b><code>analyze_edit(image)</code></b> одновременно определяет фон-сцену и&nbsp;прогоняет многомасштабные окна по&nbsp;отредактированной картинке, чтобы локализовать внутри неё объекты из&nbsp;каталога без разбавления чужим фоном.</li>
@@ -518,8 +529,8 @@
 <tr><td>Кропы 9–81%, флип, поворот, оверлеи, коллажи 2/4</td><td><span class="dedup-badge is-ok">Решено</span></td><td><code>SSCD + BG</code> + геометрия + гильотина + <code>exact crop</code></td><td><b>99,7%</b> на&nbsp;19&nbsp;геометрических срезах; <code>01.crop_9pct</code> 80/80 (<code>report.json</code>)</td></tr>
 <tr><td>Мелкие объекты внутри сцен</td><td><span class="dedup-badge is-ok">Решено</span></td><td><code>ObjectIndex</code> <code>grid51</code> + <code>int8</code> (1,93×&nbsp;меньше на&nbsp;диске)</td><td><b>58/60 R@5</b>, <b>19/20 Small@5</b>; 0&nbsp;потерь в&nbsp;<code>int8</code> (<code>object_db_eval.json</code>)</td></tr>
 <tr><td>Транзитивная склейка в&nbsp;каталоге</td><td><span class="dedup-badge is-mid">Частично</span></td><td><code>ObjectDatabase</code> anti-bridge (канонич. cos ≥&nbsp;0,55)</td><td>Мостик <code>186↔245</code> отсечён (<code>−0,0624</code>), но&nbsp;экстремальный ракурс <code>186↔Q186</code> (<code>0,1441</code>) отклонён (<code>object_db_eval.json</code>)</td></tr>
-<tr><td>Точная рамка объекта без SAM&nbsp;2</td><td><span class="dedup-badge is-mid">Частично</span></td><td>Патч-реранкинг + <b>H3 adaptive dual</b> (DINO)</td><td><code>15 → 23 → 32/60</code> IoU≥0,5 (<code>C-RADIOv3-B</code> 35/60); ~42–47% ещё ниже 0,5 из-за окклюзии и&nbsp;шага сетки (<code>model_bakeoff.json</code>)</td></tr>
-<tr><td>Отсутствующие объекты (0–5%&nbsp;FA)</td><td><span class="dedup-badge is-mid">Частично</span></td><td><code>min_mutual</code> (<code>grid51</code>), <code>siglip2</code> / <code>dinov2-reg-base</code></td><td>35/60 (<code>dinov2-S</code>) и&nbsp;40/60 (<code>siglip2</code>/<code>reg-B</code>) при 0%&nbsp;FA; 48/60 при 5%&nbsp;FA у&nbsp;<code>C-RADIOv3-B</code> (<code>object_db_eval.json</code>, <code>model_bakeoff.json</code>)</td></tr>
+<tr><td>Точная рамка объекта без SAM&nbsp;2</td><td><span class="dedup-badge is-mid">Частично</span></td><td>Патч-реранкинг + <b>H3 adaptive dual</b> (<code>TIPSv2</code> / DINO)</td><td><code>15 → 23 → 32/60</code> на&nbsp;DINOv2 и&nbsp;<b>43–44/60</b> IoU≥0,5 на&nbsp;<code>TIPSv2-Base/Large</code> (<code>v2-frontier-bakeoff.json</code>)</td></tr>
+<tr><td>Отсутствующие объекты (0–5%&nbsp;FA)</td><td><span class="dedup-badge is-mid">Частично</span></td><td><code>min_mutual</code> (<code>grid51</code>), <code>TIPSv2</code> / <code>siglip2</code> / <code>dinov2-reg-base</code></td><td>35/60 (<code>dinov2-S</code>), 40/60 (<code>siglip2</code>/<code>reg-B</code>) и&nbsp;<b>49/60</b> при 0%&nbsp;FA на&nbsp;<code>TIPSv2-Large</code> (<code>v2-frontier-bakeoff.json</code>)</td></tr>
 <tr><td>Вставка ~8% на&nbsp;чужом фоне</td><td><span class="dedup-badge is-mid">Частично</span></td><td>Каскад <code>dedup.Index</code> (<code>residual</code> + <code>pasted</code>)</td><td><b>96,5%</b> в&nbsp;каскаде (<code>23.inset</code>), но&nbsp;<b>0–1,7%</b> у&nbsp;любых глобальных энкодеров и&nbsp;фьюжнов (<code>model_bakeoff.json</code>)</td></tr>
 <tr><td>Генеративный фон и&nbsp;<code>img2img</code></td><td><span class="dedup-badge is-open">Открыто</span></td><td><code>MatchAnything</code> + <code>pasted</code> + банк объектов/сцен</td><td><code>34.generated_background</code> 59/72 (13&nbsp;partial), <code>34.img2img_lineage</code> 67/72 (<code>report.json</code>)</td></tr>
 <tr><td>Микро-кадры &lt;&nbsp;100&nbsp;px и&nbsp;двойной JPEG</td><td><span class="dedup-badge is-open">Открыто</span></td><td><code>dHash</code> + <code>SSCD</code> + <code>reverse</code></td><td><code>08.quarter_jpeg</code> 51/80, <code>32.face_pixelation</code> 37/61, <code>09.double_jpeg</code> 72/80, <code>thumbnail_jpeg</code> 60/67 (<code>report.json</code>)</td></tr>
@@ -655,7 +666,9 @@ with LocalPool("bank.db/index", num_workers=2, device="cpu", threads=2) as pool:
 <li><a href="https://arxiv.org/abs/2304.07193">DINOv2 — самообучаемые визуальные признаки</a></li>
 <li><a href="https://arxiv.org/abs/2309.16588">Vision Transformers Need Registers (DINOv2-reg)</a></li>
 <li><a href="https://arxiv.org/abs/2508.10104">DINOv3 — масштабирование самообучаемых визуальных признаков</a></li>
-<li><a href="https://arxiv.org/abs/2312.06709">AM-RADIO / C-RADIO — дистилляция CLIP, DINOv2 и&nbsp;SAM в&nbsp;один энкодер</a></li>
+<li><a href="https://arxiv.org/abs/2312.06709">AM-RADIO / C-RADIOv4 — агломеративная дистилляция SigLIP&nbsp;2, DINOv3 и&nbsp;SAM&nbsp;3</a></li>
+<li><a href="https://arxiv.org/abs/2410.16512">TIPS / TIPSv2 — пространственно-семантический претрейн Google DeepMind (iBOT++)</a></li>
+<li><a href="https://arxiv.org/abs/2404.01105">DINOv2-SALAD и&nbsp;BoQ — оптимальный транспорт и&nbsp;обучаемые запросы для VPR</a></li>
 <li><a href="https://arxiv.org/abs/2504.13181">Perception Encoder (PE-Core) — визуальные представления Meta</a></li>
 <li><a href="https://arxiv.org/abs/2502.14786">SigLIP&nbsp;2 — многоязычные визуально-языковые энкодеры</a></li>
 <li><a href="https://arxiv.org/abs/2502.17237">MegaLoc — универсальный дескриптор сцен и&nbsp;визуальной локализации</a></li>
