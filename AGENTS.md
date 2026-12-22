@@ -62,6 +62,8 @@ Every file has exactly one place:
   the site header: `../andrei-research-workflow/adr/anvilarth.github.io.md`
   (private repository). Its accepted entries are constraints; record a new
   author request there. Never copy the log into this repository.
+- For any work on article text, structure or ideas, always load `../../tg_channel/AGENTS.md`
+  first and follow its routing, including the post's `decisions.md` there.
 - Preserve the existing design and unrelated content. Do not create Markdown
   mirrors of articles unless the user asks for them.
 
