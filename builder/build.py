@@ -57,7 +57,7 @@ def build(drafts: bool = False) -> None:
     for rel, source in files.items():
         target = DIST / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        if drafts and source.name == 'post.html' and (source.parent / 'DRAFT').exists():
+        if source.name == 'post.html':
             page = source.read_text()
             if START in page and source.parent.name not in build_publication.LOCALES:
                 lang = 'ru' if '<html lang="ru">' in page else 'en'

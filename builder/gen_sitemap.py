@@ -36,6 +36,8 @@ BASE_PAGES = [
     ("projects.html",                  "projects.html",                 "0.8"),
     ("realtime-video-calculator.html", "realtime-video-calculator.html","0.7"),
 ]
+if not (ROOT / 'posts/image-dedup/DRAFT').exists():
+    BASE_PAGES.append(('image-dedup.html', 'image-dedup.html', '0.9'))
 LOCALES = json.loads((ROOT / 'builder/locales.json').read_text())
 PAGES = BASE_PAGES + [(slug + '.ru.html', slug + '.ru.html', '0.9') for slug in LOCALES]
 
