@@ -1,7 +1,9 @@
+body { -webkit-font-smoothing: auto; }
 .content { max-width: 790px; margin: auto; padding: 32px 28px 64px; }
 .skip-link { position: fixed; left: 16px; top: -60px; z-index: 200; padding: 8px 14px; border: 1px solid var(--ll); border-radius: 6px; background: var(--card); color: var(--t); font: 500 .88rem/1.4 var(--sans, sans-serif); text-decoration: none; }
 .skip-link:focus { top: 12px; }
-.content figure figcaption { margin-top: 14px; color: var(--ts); font: 400 .86rem/1.5 var(--sans, sans-serif); }
+.content h2 { letter-spacing: -.01em; }
+.content figure figcaption { margin-top: 10px; color: var(--ts); font: 400 14px/1.45 var(--serif); }
 .post-nav a, .post-nav .theme-btn, .content .anchor, .mix-fig button { touch-action: manipulation; min-height: 24px; min-width: 24px; }
 .post-nav .theme-btn, .content .anchor { justify-content: center; }
 @media (pointer: coarse) {
