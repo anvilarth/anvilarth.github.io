@@ -9,6 +9,7 @@ import re
 from datetime import datetime
 
 from .bake_en import Finder, bake, load_T
+from .figure_labels import localize_figures
 from .longread_enhance import enhance
 from .longread_template import apply_template, apply_tool_footer
 from .paths import BASE, DIST, ROOT, TEMPLATE
@@ -173,7 +174,7 @@ def build():
         name = slug + '.html'
         source = analytics(apply_template(language_runtime(pages[name]), slug))
         for lang, target in (('en', name), ('ru', slug + '.ru.html')):
-            pages[target] = enhance(localized(source, slug, lang), lang)
+            pages[target] = enhance(localize_figures(localized(source, slug, lang), slug, lang), lang)
     tool = 'realtime-video-calculator.html'
     pages[tool] = apply_tool_footer(pages[tool])
     pages = {name: analytics(source) for name, source in pages.items()}

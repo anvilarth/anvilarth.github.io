@@ -38,7 +38,7 @@ def sources(drafts: bool = False) -> dict[str, Path]:
             continue
         for path in files_under(post):
             rel = path.relative_to(post).as_posix()
-            if rel == 'DRAFT':
+            if rel in {'DRAFT', 'figure-labels.json'}:
                 continue
             add(POST_FILES[rel].format(slug=post.name) if rel in POST_FILES else f'assets/{post.name}/{rel}', path)
     return out
