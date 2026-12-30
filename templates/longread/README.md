@@ -1,10 +1,10 @@
 # Shared longread template
 
-All published longreads use this template: GPU Story, Autoresearch, Preference Optimization, RL for Diffusion (parts 1 and 2), and the `dedup` draft.
+All published longreads use this template: GPU Story, Autoresearch, Preference Optimization, RL for Diffusion (parts 1 and 2), and Dedup.
 
 - `footer.html` and `footer.css`: identical bilingual agent-links block for all blog articles, including the realtime video calculator. No per-article Markdown links.
 - `cite.html` and `cite-compact.html`: "Cite this post" block after the sources (plain citation, BibTeX, copy button; a post with `<meta name="citation-style" content="compact">` gets the single-button variant above the sources, with an automatic `<pre>` fallback when clipboard access is unavailable). `citation()` in `../../builder/longread_template.py` fills it from `og:title`, the canonical URL and the JSON-LD author and `datePublished` (falling back to `dateModified` for undated drafts while omitting `citation_publication_date`, and transliterating Cyrillic surnames into an ASCII BibTeX key), and adds the `citation_*` meta tags for Google Scholar and Zotero. Bilingual posts show one English citation on both languages so that references do not split (with meta tags on the English page only); single-language Russian posts localize the citation and labels to Russian. A post without `BlogPosting` JSON-LD gets neither.
-- `style.css`: common fonts, palette, navigation, typography, chapters, callouts, sources and footer.
+- `style.css`: common fonts, palette, navigation, typography, chapters, callouts, sources and footer. All longreads inherit Literata for prose, headings and captions. Put changes to these styles here so that every language version picks them up at build time.
 - `nav.html`: navigation markup for new article builders; preserve `setLang`, `btn-ru`, `btn-en`, `theme-btn` when wiring controls. The build hides the RU/EN switch and adds the language icon link (`site_nav` in `builder/build_publication.py`).
 - `lang-toggle.js`: in-place language switch behind that icon; keeps the reading position, falls back to the plain link.
 - `post-toc.js` and `post-toc.css`: sidebar with chapters and sources; the current chapter's h3 subsections unfold under it. The same script adds a `#` anchor to every h2/h3 (visible on hover, click copies the section URL) and marks display equations that overflow sideways so the template can fade their right edge.
