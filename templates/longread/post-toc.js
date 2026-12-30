@@ -53,7 +53,35 @@
     setTimeout(measure, 0);
     setTimeout(measure, 300);
   }
+  function citation() {
+    const section = document.querySelector('.post-cite');
+    if (!section) return;
+    const button = section.querySelector('.cite-copy');
+    const pre = section.querySelector('pre');
+    if (!button || !pre) return;
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+      button.hidden = true;
+      pre.hidden = false;
+      return;
+    }
+    if (section.classList.contains('post-cite-compact')) pre.hidden = true;
+    const done = button.querySelector('.cite-done');
+    button.addEventListener('click', () => {
+      try {
+        navigator.clipboard.writeText(pre.textContent).then(() => {
+          button.classList.add('is-copied');
+          done.textContent = RU() ? 'Скопировано' : 'Copied';
+          setTimeout(() => { button.classList.remove('is-copied'); done.textContent = ''; }, 1600);
+        }, () => {
+          pre.hidden = false;
+        });
+      } catch {
+        pre.hidden = false;
+      }
+    });
+  }
   function init() {
+    citation();
     const main = document.querySelector('main') || document.querySelector('.c');
     if (!main) return;
     const chapters = [...main.querySelectorAll('h2, .src h3')].filter((h) => !h.closest('nav, .post-contents'));
@@ -129,6 +157,9 @@
       entries.forEach((entry, i) => {
         if (entry.heading.getBoundingClientRect().top <= 120) current = i;
       });
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        current = entries.length - 1;
+      }
       const entry = entries[current];
       let sub = null;
       entry.subs.forEach((h3, i) => {

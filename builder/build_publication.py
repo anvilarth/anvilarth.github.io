@@ -56,7 +56,7 @@ class AttributeTranslations(Finder):
         a = dict(attrs)
         original = self.get_starttag_text()
         changed = original
-        for attr in ('alt', 'aria-label', 'tex'):
+        for attr in ('alt', 'aria-label', 'title', 'data-note', 'tex'):
             key = a.get('data-i18n-' + attr)
             if key:
                 value = html.escape(self.translations[key][self.lang], quote=True)
@@ -118,6 +118,8 @@ def localized(source, slug, lang):
         raise ValueError(f'{slug}: expected one language switch')
     source = site_nav(source, slug, lang)
     if lang == 'ru':
+        source = source.replace('literata-latin.woff2" as="font"', 'literata-cyrillic.woff2" as="font"') if slug == 'dedup' else source
+        source = re.sub(r'<meta name="citation_[^>]+>\n', '', source)
         meta = LOCALES[slug]
         if 'heading' in meta:
             source = re.sub(r'<h1>.*?</h1>', lambda m: '<h1>' + html.escape(meta['heading']) + '</h1>', source, count=1)

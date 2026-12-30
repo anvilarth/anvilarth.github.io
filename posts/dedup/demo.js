@@ -1,21 +1,24 @@
+const dedupRu = document.documentElement.lang === 'ru';
+
 document.querySelectorAll('.dup-wall').forEach(wall => {
   const view = wall.querySelector('.dup-view');
   const pair = view.querySelector('.dup-pair');
   const title = view.querySelector('strong');
   const note = view.querySelector('.dup-text span');
   const tiles = Array.from(wall.querySelectorAll('.dup-tiles button'));
+  const kinds = Array.from(wall.querySelectorAll('.kind-list > li > button'));
+  const panel = wall.querySelector('.kind-panel');
+  const groups = Array.from(wall.querySelectorAll('.dup-group'));
 
   function show(tile) {
     const name = tile.querySelector('span').textContent;
     const sources = tile.dataset.from.split(' ');
     const joins = Array.from(tile.dataset.join || '');
     pair.style.setProperty('--n', sources.length + 1);
+    pair.dataset.count = String(sources.length + 1);
+    pair.toggleAttribute('data-many', sources.length + 1 >= 3);
     pair.replaceChildren(...[...sources, tile.dataset.to].map((src, i, all) => {
       const box = document.createElement('div');
-      if (tile.dataset.collage && i === all.length - 1) {
-        box.append(tile.querySelector('.edit-diptych').cloneNode(true));
-        return box;
-      }
       const img = document.createElement('img');
       const original = document.querySelector(`img[src="${CSS.escape(src)}"][width][height]`);
       if (original) {
@@ -29,7 +32,7 @@ document.querySelectorAll('.dup-wall').forEach(wall => {
       }
       img.decoding = 'async';
       img.src = src;
-      img.alt = i === all.length - 1 ? name : 'Исходная картинка';
+      img.alt = i === all.length - 1 ? name : (dedupRu ? 'Исходная картинка' : 'Original image');
       if (i && joins[i - 1] && joins[i - 1] !== '|') box.dataset.join = joins[i - 1];
       box.append(img);
       return box;
@@ -39,30 +42,13 @@ document.querySelectorAll('.dup-wall').forEach(wall => {
     tiles.forEach(other => other.setAttribute('aria-pressed', String(other === tile)));
   }
 
-  function open(tile) {
-    const before = tile.getBoundingClientRect().top;
-    show(tile);
-    const row = Array.from(tile.parentElement.querySelectorAll('button')).filter(other => other.offsetTop === tile.offsetTop);
-    row.at(-1).after(view);
-    window.scrollBy({top: tile.getBoundingClientRect().top - before, behavior: 'instant'});
-    const hidden = view.getBoundingClientRect().bottom + 16 - window.innerHeight;
-    if (hidden > 0) window.scrollBy({top: hidden, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-  }
-
-  const kinds = Array.from(wall.querySelectorAll('.kind-list > li > button'));
-  if (!kinds.length) {
-    tiles.forEach(tile => tile.addEventListener('click', () => open(tile)));
-    return;
-  }
-
-  const panel = wall.querySelector('.kind-panel');
-  const groups = Array.from(wall.querySelectorAll('.dup-group'));
   const drawer = document.createElement('li');
   drawer.className = 'kind-drawer';
   drawer.setAttribute('role', 'presentation');
   if (panel) drawer.append(panel);
 
   let activeIndex = 0;
+  let lastWidth = window.innerWidth;
 
   function placeDrawer(kind, reveal) {
     if (!panel || !kind) return;
@@ -106,70 +92,92 @@ document.querySelectorAll('.dup-wall').forEach(wall => {
   }));
   const initial = Math.max(0, kinds.findIndex(kind => kind.getAttribute('aria-pressed') === 'true'));
   pick(initial, false);
-  window.addEventListener('resize', () => placeDrawer(kinds[activeIndex], false));
+  wall.classList.add('is-ready');
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    placeDrawer(kinds[activeIndex], false);
+  });
 });
 
 document.querySelectorAll('.mix-fig').forEach(figure => {
-  const grid = figure.querySelector('div');
+  const grid = figure.querySelector('.mix-grid');
+  if (!grid) return;
   const shots = [...grid.querySelectorAll('img')].map(img => ({
     img, kept: !img.classList.contains('is-extra'),
     values: img.src.match(/mix-(\d)(\d)(\d)/).slice(1).map(Number)
   }));
-  const labels = [['Рыжая стена','Бирюзовая стена','Фиолетовая стена'],['Красная миска','Синяя миска','Жёлтая миска'],['День','Закат','Ночь']];
+  const labels = dedupRu ? [['Рыжая стена', 'Бирюзовая стена', 'Фиолетовая стена'], ['Красная миска', 'Синяя миска', 'Жёлтая миска'], ['День', 'Закат', 'Ночь']] : [['Orange wall', 'Turquoise wall', 'Purple wall'], ['Red bowl', 'Blue bowl', 'Yellow bowl'], ['Day', 'Sunset', 'Night']];
   const describe = (shot, keys) => keys.map(k => labels[k][shot.values[k]]).join(' · ');
-  const bar = document.createElement('section');
-  bar.className = 'mix-bar';
-  bar.innerHTML = '<strong></strong><button type="button"></button>';
+  let bar = figure.querySelector('.mix-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'mix-bar';
+    bar.innerHTML = '<strong></strong><button type="button"></button>';
+    grid.before(bar);
+  }
   const toggle = bar.querySelector('button');
-  const detail = document.createElement('section');
+  const detail = document.createElement('div');
   detail.className = 'mix-detail';
-  grid.before(bar);
+  detail.setAttribute('aria-live', 'polite');
   grid.after(detail);
-  grid.removeAttribute('role');
-  grid.removeAttribute('aria-label');
+  grid.setAttribute('role', 'group');
   let reduced = false;
   function select(shot) {
     if (!reduced || shot.kept) return;
     detail.replaceChildren();
-    shots.forEach(s => s.tile.classList.remove('chosen','match'));
+    shots.forEach(s => s.tile.classList.remove('chosen', 'match'));
     shot.tile.classList.add('chosen');
-    [[0,1,2],[0,1],[0,2],[1,2]].forEach((keys,i) => {
+    [[0, 1, 2], [0, 1], [0, 2], [1, 2]].forEach((keys, i) => {
       const source = i ? shots.find(s => s.kept && keys.every(k => s.values[k] === shot.values[k])) : shot;
       if (i) source.tile.classList.add('match');
       const card = document.createElement('div');
       const photo = source.img.cloneNode();
       photo.className = '';
       const title = document.createElement('b');
-      title.textContent = ['Убрали','Стена и миска','Стена и свет','Миска и свет'][i];
-      card.append(title,photo,describe(shot,keys));
+      title.textContent = (dedupRu ? ['Убрали', 'Стена и\u00a0миска', 'Стена и\u00a0свет', 'Миска и\u00a0свет'] : ['Removed', 'Wall and bowl', 'Wall and light', 'Bowl and light'])[i];
+      card.append(title, photo, describe(shot, keys));
       detail.append(card);
     });
   }
   shots.forEach(s => {
     const tile = document.createElement('button');
     tile.type = 'button';
-    tile.setAttribute('aria-label',describe(s,[0,1,2]));
+    tile.setAttribute('aria-label', describe(s, [0, 1, 2]));
     tile.className = s.kept ? 'kept' : 'removed';
     s.img.replaceWith(tile);
     s.img.className = '';
     tile.append(s.img);
     s.tile = tile;
-    for (const event of ['mouseenter','focus','click']) tile.addEventListener(event,() => select(s));
+    for (const event of ['mouseenter', 'focus', 'click']) tile.addEventListener(event, () => select(s));
   });
+  const firstRemoved = shots.find(s => !s.kept) || shots[0];
   function render() {
-    figure.classList.toggle('reduced',reduced);
+    figure.classList.toggle('reduced', reduced);
     shots.forEach(s => {
       s.tile.disabled = !reduced || s.kept;
-      s.tile.classList.remove('chosen','match');
+      s.tile.classList.remove('chosen', 'match');
     });
-    bar.querySelector('strong').textContent = reduced ? 'Осталось 9 из 27. Наведи на бледный кадр' : '27 снимков · все сочетания';
-    toggle.textContent = reduced ? 'Вернуть все 27' : 'Оставить 9 снимков';
+    bar.querySelector('strong').textContent = !dedupRu
+      ? (reduced ? '9 of 27 photos kept. Hover over or select a faded photo.' : '27 photos · all combinations')
+      : reduced
+      ? 'Осталось 9\u00a0из\u00a027. Наведи или\u00a0нажми на\u00a0бледный кадр'
+      : '27\u00a0снимков · все сочетания';
+    toggle.textContent = dedupRu
+      ? (reduced ? 'Вернуть все\u00a027' : 'Оставить 9\u00a0снимков')
+      : (reduced ? 'Restore all 27' : 'Keep 9 photos');
+    toggle.setAttribute('aria-pressed', String(reduced));
+    grid.setAttribute('aria-label', !dedupRu
+      ? (reduced ? 'Twenty-seven combinations. Nine photos are highlighted.' : 'All twenty-seven combinations of wall, bowl, and light.')
+      : reduced
+      ? 'Двадцать семь сочетаний стены, миски и света. Девять из них яркие, остальные бледные.'
+      : 'Двадцать семь сочетаний стены, миски и света. Показаны все двадцать семь снимков.');
     detail.hidden = !reduced;
-    if (reduced) select(shots[2]);
+    if (reduced) select(firstRemoved);
   }
-  toggle.onclick = () => {
+  toggle.addEventListener('click', () => {
     reduced = !reduced;
     render();
-  };
+  });
   render();
 });

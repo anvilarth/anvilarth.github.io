@@ -2,3 +2,14 @@
 .md-link a{color:var(--th);text-decoration:none;border-bottom:1px solid var(--ll)}
 .md-link a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .template-ru{display:none}html[lang=ru] .template-ru{display:inline}html[lang=ru] .template-en{display:none}
+.post-cite{margin:0 0 48px;padding:28px 0 0;border-top:1px solid var(--ll);font-size:14px;color:var(--ts)}
+.post-cite .cite-title{margin:0 0 14px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--th)}
+.post-cite .cite-plain{max-width:none;margin:0 0 14px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;hyphens:none;-webkit-hyphens:none}
+.post-cite pre{margin:0 0 12px;padding:16px 18px;font-size:12.5px}
+.post-cite-compact pre{margin:12px 0 0}
+.post-cite pre code{padding:0;background:none;font-size:inherit}
+.cite-copy{min-height:36px;padding:6px 14px;border:1px solid var(--ll);border-radius:8px;background:none;color:var(--t);font-family:var(--mono);font-size:12px;cursor:pointer;touch-action:manipulation}
+.cite-copy:hover{border-color:var(--accent);color:var(--accent)}
+.cite-copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cite-copy.is-copied .cite-idle{display:none}
+@media (pointer:coarse){.cite-copy{min-height:44px}}
