@@ -333,53 +333,45 @@ function setTheme(theme) {
 </figure>
 <p>После сжатия в&nbsp;JPEG, уменьшения снимка или добавления небольшой подписи обычно меняется мало ответов. Такие копии <strong>pHash</strong> находит быстро. А&nbsp;после обрезки стена и&nbsp;кот оказываются в&nbsp;других местах. Если разошлась половина ответов, копию уже трудно отличить от&nbsp;чужой картинки. То&nbsp;же бывает при очень сильном сжатии.</p>
 
-<h3>А&nbsp;если картинку обрезали?</h3>
+<h3 id="copynce">А&nbsp;если картинку обрезали?</h3>
 <div class="cat-steps">
-  <p><b>Шаг 3 из&nbsp;8</b> <strong>SSCD</strong></p>
+  <p><b>Шаг&nbsp;3&nbsp;из&nbsp;8</b> <strong>CopyNCE</strong></p>
   <ol>
     <li class="is-cropped"><img src="/assets/image-dedup/types/00-original.webp" width="640" height="427" alt="" loading="lazy" decoding="async"><span>Исходник, в&nbsp;рамке то, что&nbsp;осталось</span></li>
     <li><img src="/assets/image-dedup/types/02-soft-crop.webp" width="576" height="385" alt="" loading="lazy" decoding="async"><span>Обрезали край</span></li>
   </ol>
 </div>
-<p>Чтобы узнавать копии после обрезки, поворота или добавления рамки, я&nbsp;использую <a href="https://arxiv.org/abs/2202.10261"><strong>SSCD</strong></a>. Это энкодер, который обучили специально для поиска копий.</p>
-<p>Он&nbsp;превращает картинку в&nbsp;вектор из&nbsp;512&nbsp;чисел. У&nbsp;копий одного снимка векторы должны быть близкими, даже если от&nbsp;исходника осталась только часть.</p>
-<p>Обучали <strong>SSCD</strong> без разметки. Берут пачку фотографий и&nbsp;каждую портят дважды, оба раза случайно: обрезают, поворачивают, размывают, меняют цвет, сжимают, клеят текст или&nbsp;эмодзи. Потом сеть должна для&nbsp;каждой испорченной версии найти вторую среди всей пачки.</p>
+<p>Обрежем снимок с&nbsp;двух сторон по-разному. На&nbsp;одной копии оставим кирпичную стену слева, на&nbsp;другой срежем её почти целиком. Как объяснить сети, что перед ней две копии одного снимка? И&nbsp;как отличить их от&nbsp;двух фотографий того&nbsp;же кота?</p>
+<p>Для&nbsp;поиска копий я&nbsp;взял энкодер <a href="https://arxiv.org/abs/2602.17484"><strong>CopyNCE Descriptor</strong></a>. Самое интересное у&nbsp;него в&nbsp;том, как готовят примеры для&nbsp;обучения.</p>
+<p>Представьте, что на&nbsp;обороте фотографии у&nbsp;каждого пикселя записаны его координаты. Разрезали фотографию, повернули, наклеили на&nbsp;другую&nbsp;— координаты уехали вместе с&nbsp;пикселями. Теперь можно взять две копии и&nbsp;по&nbsp;этим записям узнать, какие части исходника сохранились на&nbsp;обеих. Авторы назвали этот способ <a href="https://arxiv.org/html/2602.17484v1#S3"><strong>PixTrace</strong></a>.</p>
+<p>А&nbsp;теперь разобьём каждую копию на&nbsp;квадраты, как это делает энкодер. Посмотрите на&nbsp;ухо кота.</p>
 <figure class="dup-steps vec-map">
-  <svg viewBox="0 0 750 520" role="img" aria-label="Таблица три на три. Сверху и слева по-разному испорченные версии трёх фотографий. Близко должны быть только версии одной фотографии.">
-    <image href="/assets/image-dedup/types/how-pair-cat-b.webp" x="186" y="0" width="180" height="120" preserveAspectRatio="xMidYMid slice"/>
-    <image href="/assets/image-dedup/types/how-pair-bus-b.webp" x="378" y="0" width="180" height="120" preserveAspectRatio="xMidYMid slice"/>
-    <image href="/assets/image-dedup/types/how-pair-moto-b.webp" x="570" y="0" width="180" height="120" preserveAspectRatio="xMidYMid slice"/>
-    <image href="/assets/image-dedup/types/how-pair-cat-a.webp" x="0" y="136" width="174" height="120" preserveAspectRatio="xMidYMid slice"/>
-    <rect class="is-near" x="186" y="136" width="180" height="120" rx="6"/>
-    <text x="276" y="201" text-anchor="middle" class="is-near">близко</text>
-    <rect class="is-off" x="378" y="136" width="180" height="120" rx="6"/>
-    <text x="468" y="201" text-anchor="middle" class="is-off">далеко</text>
-    <rect class="is-off" x="570" y="136" width="180" height="120" rx="6"/>
-    <text x="660" y="201" text-anchor="middle" class="is-off">далеко</text>
-    <image href="/assets/image-dedup/types/how-pair-bus-a.webp" x="0" y="268" width="174" height="120" preserveAspectRatio="xMidYMid slice"/>
-    <rect class="is-off" x="186" y="268" width="180" height="120" rx="6"/>
-    <text x="276" y="333" text-anchor="middle" class="is-off">далеко</text>
-    <rect class="is-near" x="378" y="268" width="180" height="120" rx="6"/>
-    <text x="468" y="333" text-anchor="middle" class="is-near">близко</text>
-    <rect class="is-off" x="570" y="268" width="180" height="120" rx="6"/>
-    <text x="660" y="333" text-anchor="middle" class="is-off">далеко</text>
-    <image href="/assets/image-dedup/types/how-pair-moto-a.webp" x="0" y="400" width="174" height="120" preserveAspectRatio="xMidYMid slice"/>
-    <rect class="is-off" x="186" y="400" width="180" height="120" rx="6"/>
-    <text x="276" y="465" text-anchor="middle" class="is-off">далеко</text>
-    <rect class="is-off" x="378" y="400" width="180" height="120" rx="6"/>
-    <text x="468" y="465" text-anchor="middle" class="is-off">далеко</text>
-    <rect class="is-near" x="570" y="400" width="180" height="120" rx="6"/>
-    <text x="660" y="465" text-anchor="middle" class="is-near">близко</text>
+  <svg viewBox="0 0 750 290" role="img" aria-label="Две обрезки одного снимка. Три четверти выделенного квадрата с ухом кота попали в один квадрат второй копии, четверть в соседний.">
+    <defs>
+      <pattern id="pix-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path d="M48 0H0V48" fill="none" stroke="white" stroke-opacity=".65" stroke-width="2"/>
+      </pattern>
+    </defs>
+    <svg x="15" y="4" width="312" height="240" viewBox="0 0 312 240" overflow="hidden">
+      <image href="/assets/image-dedup/types/00-original.webp" x="-12" width="360" height="240" preserveAspectRatio="none"/>
+      <rect width="312" height="240" fill="url(#pix-grid)"/>
+      <rect x="240" y="96" width="48" height="48" fill="#ffbb36" fill-opacity=".24" stroke="#ffce54" stroke-width="3"/>
+    </svg>
+    <text x="171" y="273" text-anchor="middle">Первая копия</text>
+    <svg x="423" y="4" width="312" height="240" viewBox="0 0 312 240" overflow="hidden">
+      <image href="/assets/image-dedup/types/00-original.webp" x="-48" width="360" height="240" preserveAspectRatio="none"/>
+      <rect width="312" height="240" fill="url(#pix-grid)"/>
+      <rect x="204" y="96" width="48" height="48" fill="#ffbb36" fill-opacity=".24" stroke="#ffce54" stroke-width="3"/>
+      <path d="M240 96v48" stroke="white" stroke-width="3"/>
+    </svg>
+    <text x="579" y="273" text-anchor="middle">Вторая копия</text>
+    <path d="M340 124h68m-10-10 10 10-10 10" stroke="var(--accent)" stroke-width="2" fill="none"/>
   </svg>
-  <figcaption>Слева и&nbsp;сверху те&nbsp;же три фотографии, но&nbsp;испорченные по-разному. Сеть должна сблизить только версии одной фотографии.</figcaption>
+  <figcaption>Жёлтая рамка обводит один и&nbsp;тот&nbsp;же участок снимка. Справа его делит белая линия сетки. Для&nbsp;наглядности я&nbsp;увеличил квадраты.</figcaption>
 </figure>
-<p>По&nbsp;цвету или&nbsp;по&nbsp;месту в&nbsp;кадре пару не&nbsp;найти: их&nbsp;каждый раз портят. Приходится запоминать то, что&nbsp;после правок остаётся, например рисунок шерсти, форму уха, кладку стены.</p>
-<p>Так учат многие энкодеры. В&nbsp;<strong>SSCD</strong> для&nbsp;поиска копий добавили ещё две вещи:</p>
-<ul>
-<li><b>Склейки.</b> Иногда в&nbsp;одну картинку вставляют кусок другой, и&nbsp;сеть должна узнать в&nbsp;ней обе.</li>
-<li><b>Отталкивание соседей.</b> Каждый вектор отодвигают от&nbsp;ближайшей чужой картинки. Без этого похожие коты могут сбиться в&nbsp;кучу, а&nbsp;так между ними остаётся место. Но&nbsp;даже тогда один порог подходит <a href="#neighbours">не&nbsp;для всех картинок</a>.</li>
-</ul>
-<p>Дальше просто. Для&nbsp;всего датасета считаю векторы один раз. Для&nbsp;новой картинки беру её&nbsp;вектор, нахожу самый похожий и&nbsp;смотрю на&nbsp;сходство. Если сходство выше порога, беру пару на&nbsp;проверку.</p>
+<p>Какой из&nbsp;двух квадратов справа считать правильным ответом? Оба. В&nbsp;один попало три четверти выделенного участка, в&nbsp;другой&nbsp;— четверть. Значит, при&nbsp;обучении первый получит втрое больший вес. А&nbsp;соседний квадрат с&nbsp;похожей шерстью, куда не&nbsp;попало ни&nbsp;одного пикселя из&nbsp;рамки, будет ошибочным ответом.</p>
+<p>В&nbsp;этом и&nbsp;есть идея <strong>CopyNCE</strong>. Пока сеть учится узнавать копии целиком, ей&nbsp;дают ещё одну задачу&nbsp;— для&nbsp;отдельных участков одной копии найти соответствующие участки другой. Сколько у&nbsp;каждого из&nbsp;них общих пикселей, уже известно благодаря <strong>PixTrace</strong>.</p>
+<p>А&nbsp;когда я&nbsp;ищу копии в&nbsp;своём датасете, у&nbsp;меня нет ни&nbsp;исходных координат, ни&nbsp;истории правок. Они и&nbsp;не&nbsp;нужны. Обученный энкодер превращает каждую картинку в&nbsp;вектор из&nbsp;512&nbsp;чисел. Для&nbsp;всего датасета я&nbsp;считаю векторы один раз, а&nbsp;для&nbsp;новой картинки ищу ближайшие по&nbsp;косинусному сходству.</p>
 <figure class="dup-steps vec-map">
   <svg viewBox="0 0 750 350" role="img" aria-label="Внутри порога исходник и четыре его копии. Снаружи сильный кроп, ещё дальше другой кот.">
     <ellipse class="is-limit" cx="228" cy="175" rx="226" ry="172"/>
@@ -401,7 +393,7 @@ function setTheme(theme) {
   </svg>
   <figcaption>Схема: чем ближе картинки, тем больше похожи их&nbsp;векторы. Внутри пунктира&nbsp;— кандидаты на&nbsp;проверку.</figcaption>
 </figure>
-<p>Лёгкий кроп <strong>SSCD</strong> узнаёт почти всегда. С&nbsp;сильным интереснее: нужный исходник чаще всего оказывается первым в&nbsp;списке, но&nbsp;сходство низкое, и&nbsp;порог его отбрасывает. Если просто опустить порог, вместе с&nbsp;кропом начнут проходить и&nbsp;чужие картинки.</p>
+<p>У&nbsp;зеркальной копии сходство с&nbsp;исходником 0,97, у&nbsp;снимка без&nbsp;края кадра&nbsp;— 0,91. А&nbsp;если оставить только голову кота, сходство падает до&nbsp;0,18. У&nbsp;рыжего кота с&nbsp;другой фотографии почти столько&nbsp;же&nbsp;— 0,14. Как найти исходник по&nbsp;такому маленькому фрагменту?</p>
 
 <h3>А&nbsp;если остался только кусок?</h3>
 <div class="cat-steps">
