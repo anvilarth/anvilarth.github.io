@@ -326,6 +326,6 @@ figure.enc-heat tr > td::before, figure.enc-heat tr > td:not(:first-child)::befo
 .edit-methods:last-child { border-bottom:1px solid var(--ll); }
 .edit-methods summary { padding:14px 0; cursor:pointer; font:600 1rem/1.45 var(--sans,sans-serif); color:var(--accent); }
 
-.match-diagram, .edit-diptych { display: block; width: 100%; border-radius: 4px; }
+.edit-diptych { display: block; width: 100%; border-radius: 4px; }
 .edit-diptych { aspect-ratio: 3/2; background: var(--card); }
 .sieve-case .edit-diptych { flex: none; width: 84px; }

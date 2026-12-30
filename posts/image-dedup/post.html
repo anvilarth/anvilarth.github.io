@@ -442,28 +442,17 @@ function setTheme(theme) {
 </figure>
 <p>Если рисунок сдвинули, линии попадут в&nbsp;другие клетки, и&nbsp;такой способ уже не&nbsp;сработает.</p>
 
-<h3>А&nbsp;если сменили фон или&nbsp;стиль?</h3>
+<h3 id="copynce-matcher">А&nbsp;если сменили фон или стиль?</h3>
 <div class="cat-steps">
-  <p><b>Шаг 7 из&nbsp;8</b> <strong>MatchAnything</strong></p>
+  <p><b>Шаг&nbsp;7&nbsp;из&nbsp;8</b> <strong>CopyNCE Matcher</strong></p>
+  <ol style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <li><img src="/assets/image-dedup/types/53-background.webp" width="640" height="427" alt="" loading="lazy" decoding="async"><span>Сменили фон</span></li>
+    <li><img src="/assets/image-dedup/types/00-original.webp" width="640" height="427" alt="" loading="lazy" decoding="async"><span>Исходник</span></li>
+    <li><img src="/assets/image-dedup/types/56-cartoon.webp" width="640" height="427" alt="" loading="lazy" decoding="async"><span>Перерисовали</span></li>
+  </ol>
 </div>
-<p>Вектор описывает картинку целиком. Когда вокруг кота всё другое, вектор тоже другой, хотя сам кот тот же. Значит, сравнивать нужно не&nbsp;целиком, а&nbsp;по&nbsp;местам.</p>
-<p>Я&nbsp;взял <a href="https://arxiv.org/abs/2501.07556"><strong>MatchAnything</strong></a> на&nbsp;базе <strong>ELoFTR</strong>. Это&nbsp;модель, которой дают две картинки, а&nbsp;она возвращает пары точек: вот кончик уха здесь, вот он&nbsp;же там. Внутри она делит обе картинки на&nbsp;клетки и&nbsp;сравнивает каждую клетку первой с&nbsp;каждой клеткой второй. Для лучшей пары уточняет, где именно внутри клетки стоит точка.</p>
-<figure class="dup-steps">
-  <ol style="--n:2">
-    <li><svg class="match-diagram" role="img" aria-label="Клетка с мордой кота" viewBox="0 0 640 427"><defs><pattern id="cells-one" width="64" height="61" patternUnits="userSpaceOnUse"><path d="M0 61V0H64" fill="none" stroke="white" stroke-opacity=".65" stroke-width="2"/></pattern></defs><image href="/assets/image-dedup/types/00-original.webp" x="0" width="640" height="427"/><rect width="640" height="427" fill="url(#cells-one)"/><rect x="448" y="183" width="64" height="61" fill="#ffda26" fill-opacity="0" stroke="#162434" stroke-width="8"/><rect x="448" y="183" width="64" height="61" fill="none" stroke="#ffdf50" stroke-width="4"/></svg><span>Беру клетку с&nbsp;мордой на&nbsp;исходнике</span></li>
-    <li><svg class="match-diagram" role="img" aria-label="На новом фоне выделена та же клетка" viewBox="0 0 640 427"><defs><pattern id="cells-all" width="64" height="61" patternUnits="userSpaceOnUse"><path d="M0 61V0H64" fill="none" stroke="white" stroke-opacity=".65" stroke-width="2"/></pattern></defs><image href="/assets/image-dedup/types/53-background.webp" x="0" width="640" height="427"/><rect width="640" height="427" fill="url(#cells-all)"/><path fill="#ffda26" opacity=".28" d="M384 183h64v61h-64zM448 122h64v61h-64zM448 244h64v61h-64zM512 183h64v61h-64z"/><rect x="448" y="183" width="64" height="61" fill="#ffda26" fill-opacity=".55" stroke="#162434" stroke-width="8"/><rect x="448" y="183" width="64" height="61" fill="none" stroke="#ffdf50" stroke-width="4"/></svg><span>Сравниваю её&nbsp;со&nbsp;всеми клетками копии</span></li>
-  </ol>
-  <figcaption>Схема: чем желтее клетка, тем больше она похожа на&nbsp;выбранную. В&nbsp;рамке победитель. У&nbsp;модели клетки намного мельче.</figcaption>
-</figure>
-<p>Учили её&nbsp;в&nbsp;том числе на&nbsp;парах, где вторую картинку нарочно перерисовывали другой нейросетью, чтобы вид менялся, а&nbsp;предметы оставались на&nbsp;местах. Поэтому она привыкла смотреть на&nbsp;форму, и&nbsp;смена цвета или&nbsp;стиля мешает ей&nbsp;меньше. Когда так проверены все клетки, получается много пар точек.</p>
-<figure class="dup-steps">
-  <ol class="is-wide" style="--n:1">
-    <li><svg class="match-diagram" role="img" aria-label="Пять пар точек на ухе, спине, морде, хвосте и лапе" viewBox="0 0 1320 427"><image href="/assets/image-dedup/types/00-original.webp" x="0" width="640" height="427"/><image href="/assets/image-dedup/types/53-background.webp" x="680" width="640" height="427"/><g stroke="#192836" stroke-width="2" fill="#ffd644"><path d="M500 165h680" stroke-width="5"/><path d="M500 165h680" stroke="#ffd644" stroke-width="3"/><circle cx="500" cy="165" r="8"/><circle cx="1180" cy="165" r="8"/></g><g stroke="#192836" stroke-width="2" fill="#fa907e"><path d="M520 232h680" stroke-width="5"/><path d="M520 232h680" stroke="#fa907e" stroke-width="3"/><circle cx="520" cy="232" r="8"/><circle cx="1200" cy="232" r="8"/></g><g stroke="#192836" stroke-width="2" fill="#65d7ff"><path d="M304 198h680" stroke-width="5"/><path d="M304 198h680" stroke="#65d7ff" stroke-width="3"/><circle cx="304" cy="198" r="8"/><circle cx="984" cy="198" r="8"/></g><g stroke="#192836" stroke-width="2" fill="#ffcb39"><path d="M413 385h680" stroke-width="5"/><path d="M413 385h680" stroke="#ffcb39" stroke-width="3"/><circle cx="413" cy="385" r="8"/><circle cx="1093" cy="385" r="8"/></g><g stroke="#192836" stroke-width="2" fill="#43edcd"><path d="M60 372h680" stroke-width="5"/><path d="M60 372h680" stroke="#43edcd" stroke-width="3"/><circle cx="60" cy="372" r="8"/><circle cx="740" cy="372" r="8"/></g></svg><span>Слева исходник, справа копия с&nbsp;новым фоном</span></li>
-  </ol>
-  <figcaption>Схема: точки я&nbsp;расставил вручную. Модель находит такие пары сама, и&nbsp;их&nbsp;обычно намного больше.</figcaption>
-</figure>
-<p>Сами по&nbsp;себе пары ещё ничего не&nbsp;доказывают: часть из&nbsp;них случайная. Поэтому я&nbsp;проверяю, согласны ли они между собой. Если это&nbsp;копия, одну картинку можно сдвинуть, повернуть и&nbsp;растянуть так, что&nbsp;почти все точки лягут на&nbsp;свои места. Важно, где именно совпали точки. Если все они на&nbsp;кирпичной стене, я&nbsp;нашёл ту&nbsp;же стену. Кот перед ней может быть другим.</p>
-<p>Сравнивать так весь датасет слишком долго. Поэтому я&nbsp;беру десять самых похожих картинок по&nbsp;<strong>SSCD</strong> и&nbsp;ещё десять по&nbsp;контурам. Даже если предыдущие шаги не&nbsp;смогли уверенно назвать исходник, он&nbsp;всё ещё может быть среди этих кандидатов. Их&nbsp;и&nbsp;проверяю через <strong>MatchAnything</strong>. Побеждает тот, у&nbsp;кого согласованных точек заметно больше, чем у&nbsp;второго.</p>
+<p>Кирпичная стена исчезла, а&nbsp;кот остался тот&nbsp;же. Исходник всё ещё может попасть в&nbsp;список похожих картинок, но&nbsp;уступить первое место другому снимку.</p>
+<p>Я&nbsp;беру двадцать ближайших картинок по&nbsp;<strong>CopyNCE Descriptor</strong>. Каждую по&nbsp;очереди показываю <a href="https://arxiv.org/abs/2602.17484"><strong>CopyNCE Matcher</strong></a> вместе с&nbsp;картинкой, для&nbsp;которой ищу исходник. Модель оценивает каждую пару, и&nbsp;по&nbsp;этим оценкам я&nbsp;заново сортирую список.</p>
 
 <h3>А&nbsp;если сфотографировали распечатку?</h3>
 <div class="cat-steps">
@@ -473,8 +462,8 @@ function setTheme(theme) {
     <li><img src="/assets/image-dedup/types/57-paper.webp" width="800" height="560" alt="" loading="lazy" decoding="async"><span>Распечатка</span></li>
   </ol>
 </div>
-<p>На&nbsp;таком фото, кроме самой картинки, есть стол, наклон и&nbsp;чужой свет. <strong>SSCD</strong> описывает всё это&nbsp;вместе, и&nbsp;нужный исходник даже не&nbsp;попадает в&nbsp;кандидаты. Проверять по&nbsp;точкам становится нечего.</p>
-<p>Поэтому здесь точки нужны раньше, уже для&nbsp;самого поиска. Их&nbsp;находит готовая модель <a href="https://arxiv.org/abs/2304.03608"><strong>ALIKED</strong></a>. Ей&nbsp;дают одну картинку, а&nbsp;не&nbsp;пару. Она выбирает заметные места вроде углов и&nbsp;пятен и&nbsp;для&nbsp;каждого считает свой маленький вектор: как выглядит всё вокруг этой точки. Смотрит она при&nbsp;этом не&nbsp;по&nbsp;жёсткой сетке, а&nbsp;сама выбирает, куда глядеть рядом с&nbsp;точкой, поэтому наклон мешает меньше.</p>
+<p>На&nbsp;таком фото, кроме самой картинки, есть стол, наклон и&nbsp;чужой свет. <strong>SSCD</strong> описывает всё это&nbsp;вместе, и&nbsp;нужный исходник даже не&nbsp;попадает в&nbsp;кандидаты. Если исходника нет в&nbsp;списке, <strong>Matcher</strong> его туда не&nbsp;добавит.</p>
+<p>Поэтому распечатку я&nbsp;ищу по&nbsp;отдельным точкам. Их&nbsp;находит готовая модель <a href="https://arxiv.org/abs/2304.03608"><strong>ALIKED</strong></a>. Ей&nbsp;дают одну картинку, а&nbsp;не&nbsp;пару. Она выбирает заметные места вроде углов и&nbsp;пятен и&nbsp;для&nbsp;каждого считает свой маленький вектор: как выглядит всё вокруг этой точки. Смотрит она при&nbsp;этом не&nbsp;по&nbsp;жёсткой сетке, а&nbsp;сама выбирает, куда глядеть рядом с&nbsp;точкой, поэтому наклон мешает меньше.</p>
 <figure class="dup-steps">
   <ol class="is-wide" style="--n:1">
     <li><img src="/assets/image-dedup/types/how-print.webp" width="1290" height="427" alt="" loading="lazy" decoding="async"><span>Слева исходник, справа фото распечатки. Линиями соединены несколько пар</span></li>
@@ -482,7 +471,7 @@ function setTheme(theme) {
   <figcaption>Схема: здесь я&nbsp;сам перенёс точки на&nbsp;распечатку. Модель находит их&nbsp;на&nbsp;каждой картинке отдельно.</figcaption>
 </figure>
 <p>Для&nbsp;всех исходников я&nbsp;сохраняю такие точки заранее. Потом беру точки с&nbsp;фотографии и&nbsp;смотрю, у&nbsp;какого исходника совпало больше.</p>
-<p>Есть одна хитрость. Заранее неизвестно, какую часть фотографии занимает распечатка: она может быть во&nbsp;весь кадр, а&nbsp;может лежать маленькой на&nbsp;столе. Поэтому точки с&nbsp;фотографии снимаю трижды, в&nbsp;трёх размерах. В&nbsp;конце та&nbsp;же проверка: согласны&nbsp;ли точки между собой.</p>
+<p>Есть одна хитрость. Заранее неизвестно, какую часть фотографии занимает распечатка: она может быть во&nbsp;весь кадр, а&nbsp;может лежать маленькой на&nbsp;столе. Поэтому точки с&nbsp;фотографии снимаю трижды, в&nbsp;трёх размерах. В&nbsp;конце проверяю, можно&nbsp;ли одним преобразованием совместить сразу много точек на&nbsp;фото и&nbsp;на&nbsp;исходнике.</p>
 <p>На&nbsp;проверке нужный исходник попал в&nbsp;первую двадцатку у&nbsp;71 фотографии из&nbsp;72. После проверки по&nbsp;точкам я&nbsp;получил 59 верных ответов и&nbsp;7 ошибок. Ещё в&nbsp;6 случаях поиск не&nbsp;дал ответа. Большинство фотографий в&nbsp;тесте&nbsp;— снимки ID-карт.</p>
 
 <h3 id="pipeline">Все восемь шагов на&nbsp;одной схеме</h3>
@@ -495,7 +484,7 @@ function setTheme(theme) {
     <li><b>Поиск по&nbsp;окнам</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/01-strong-crop.webp" width="192" height="128" alt="" loading="lazy" decoding="async">Остался кусок</span></div></li>
     <li><b>Поиск швов</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/24-collage4.webp" width="640" height="640" alt="" loading="lazy" decoding="async">Коллаж</span></div></li>
     <li><b>Сравнение контуров</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/55-sketch.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Набросок</span></div></li>
-    <li><b>MatchAnything</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/53-background.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Сменили фон</span><span class="sieve-case"><img src="/assets/image-dedup/types/56-cartoon.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Сменили стиль</span></div></li>
+    <li><b>CopyNCE Matcher</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/53-background.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Сменили фон</span><span class="sieve-case"><img src="/assets/image-dedup/types/56-cartoon.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Сменили стиль</span></div></li>
     <li><b>Поиск по&nbsp;точкам</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/57-paper.webp" width="800" height="560" alt="" loading="lazy" decoding="async">Фото распечатки</span></div></li>
   </ol>
   <div class="sieve-out">
@@ -960,7 +949,7 @@ function setTheme(theme) {
   <figcaption>После фильтра средний цвет сдвинулся во&nbsp;всех 24&nbsp;клетках.</figcaption>
 </figure>
 <p>Слабый фильтр такая сетка может пропустить, а&nbsp;сильное сжатие&nbsp;— принять за&nbsp;фильтр. Если поменяли освещение, я&nbsp;бы&nbsp;сравнил ещё и&nbsp;тени. Например, куда теперь падает тень от&nbsp;миски?</p>
-<p>А&nbsp;если снимок перерисовали акварелью, цвета могут поменяться как&nbsp;угодно. Тогда я&nbsp;бы&nbsp;<a href="#cascade">искал по&nbsp;контурам</a> и&nbsp;проверял пару через <strong>MatchAnything</strong>.</p>
+<p>Если снимок перерисовали акварелью, я&nbsp;бы искал исходник по&nbsp;всему кадру через <strong>SigLIP&nbsp;2</strong>.</p>
 
 <h3 id="edit-text">Текст, макеты, документы и&nbsp;схемы</h3>
 <div class="cat-steps">
@@ -1042,7 +1031,7 @@ function setTheme(theme) {
   </ol>
   <figcaption>Из&nbsp;трёх картинок получается пример для&nbsp;обучения. Даёшь модели фото кота и&nbsp;свитера, а&nbsp;получить хочешь кота в&nbsp;этом свитере.</figcaption>
 </figure>
-<p>На&nbsp;кружке фотография изгибается, на&nbsp;билборде видна под&nbsp;углом. Чтобы найти исходник принта, я&nbsp;бы&nbsp;сравнил отдельные точки на&nbsp;нём и&nbsp;на&nbsp;фотографии через <strong>MatchAnything</strong>.</p>
+<p>На&nbsp;кружке фотография изгибается, на&nbsp;билборде видна под&nbsp;углом. Я&nbsp;бы вырезал сам принт и&nbsp;поискал похожие картинки.</p>
 
 <h3 id="edit-limits">Где поиск пар не&nbsp;поможет?</h3>
 
@@ -1068,7 +1057,7 @@ function setTheme(theme) {
   <p class="sieve-head"><span>Шаг</span><span>Что&nbsp;получается</span></p>
   <ol class="sieve">
     <li><b>Поиск по&nbsp;сцене и&nbsp;совмещение кадров</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/07-jpeg.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Копия</span><span class="sieve-case"><img src="/assets/image-dedup/types/edit-relight.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Смена освещения</span><span class="sieve-case"><img src="/assets/image-dedup/types/60-head.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Правка в&nbsp;сцене</span></div></li>
-    <li><b>Сравнение цветов и&nbsp;контуров</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/17-sepia.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Правка тона и&nbsp;света</span><span class="sieve-case"><img src="/assets/image-dedup/types/edit-water.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Стиль (MatchAnything)</span></div></li>
+    <li><b>Сравнение цветов и&nbsp;контуров</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/17-sepia.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Правка тона и&nbsp;света</span><span class="sieve-case"><img src="/assets/image-dedup/types/edit-water.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Стиль (SigLIP&nbsp;2)</span></div></li>
     <li><b>Вычитание и&nbsp;чтение текста</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/07-jpeg.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Сжатие</span><span class="sieve-case"><img src="/assets/image-dedup/types/pair-sibling.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Новая цена</span></div></li>
     <li><b>Наклон кадра и&nbsp;разметка</b><i></i><div><span class="sieve-case"><img src="/assets/image-dedup/types/edit-tilt.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Наклон</span><span class="sieve-case"><img src="/assets/image-dedup/types/edit-mark-box.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Рамка</span></div></li>
     <li><b>Поиск швов и&nbsp;разбор серий</b><i></i><div><span class="sieve-case"><svg class="edit-diptych" role="img" aria-label="Слева исходник, справа у кота появился мяч" viewBox="0 0 1280 427"><image href="/assets/image-dedup/types/edit-source.webp" x="0" width="640" height="427"/><image href="/assets/image-dedup/types/edit-add.webp" x="640" width="640" height="427"/></svg>«До&nbsp;и&nbsp;после»</span><span class="sieve-case"><img src="/assets/image-dedup/types/edit-turnaround.webp" width="640" height="427" alt="" loading="lazy" decoding="async">Лист с&nbsp;ракурсами</span></div></li>
@@ -1118,7 +1107,6 @@ function setTheme(theme) {
 <li><a href="https://arxiv.org/abs/2508.10104">DINOv3&nbsp;— масштабирование самообучаемых визуальных признаков</a></li>
 <li><a href="https://arxiv.org/abs/2502.14786">SigLIP&nbsp;2&nbsp;— визуально-языковые энкодеры</a></li>
 <li><a href="https://arxiv.org/abs/2504.10514">ColorBench&nbsp;— как VLM понимают цвет</a></li>
-<li><a href="https://arxiv.org/abs/2501.07556">MatchAnything&nbsp;— как находить соответствующие точки на&nbsp;разных изображениях</a></li>
 <li><a href="https://arxiv.org/abs/2502.11748">ILIAS&nbsp;— отсюда я&nbsp;взял 64&nbsp;из&nbsp;131&nbsp;пары для&nbsp;поиска одного и&nbsp;того&nbsp;же предмета</a></li>
 <li><a href="https://arxiv.org/abs/2304.03608">ALIKED&nbsp;— ключевые точки и&nbsp;их&nbsp;описания</a></li>
 <li><a href="https://arxiv.org/abs/2306.09683">OWLv2&nbsp;— детектор с&nbsp;открытым словарём</a></li>
