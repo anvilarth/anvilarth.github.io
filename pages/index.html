@@ -355,6 +355,28 @@ main.c{max-width:960px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--t:#dcd4c7;--l:#dcd4c7;--glow-op:.4}:root:not([data-theme=light]) .bg-gradient::after{display:none}}
 :root[data-theme=dark]{--t:#dcd4c7;--l:#dcd4c7;--glow-op:.4}
 :root[data-theme=dark] .bg-gradient::after{display:none}
+/* Hero side installation: Wave Mirror */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:48px;align-items:center}
+.hero-copy{min-width:0}
+.hero-mirror{position:relative;margin:0;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;border:1px solid var(--ll);background:var(--card);box-shadow:0 12px 32px color-mix(in srgb,var(--t),transparent 91%)}
+:root[data-theme=dark] .hero-mirror{box-shadow:0 18px 42px rgba(0,0,0,.42)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero-mirror{box-shadow:0 18px 42px rgba(0,0,0,.42)}}
+.hero-mirror canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.hero-mirror.is-fallback{display:none}
+.mirror-bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.mirror-label{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--ts);background:color-mix(in srgb,var(--bg),transparent 22%);border:1px solid color-mix(in srgb,var(--ll),transparent 20%);border-radius:999px;padding:4px 11px;line-height:1.3;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.mirror-cam{pointer-events:auto;appearance:none;display:inline-flex;align-items:center;gap:6px;font-family:var(--sans);font-size:13px;font-weight:500;color:var(--t);background:color-mix(in srgb,var(--bg),transparent 18%);border:1px solid color-mix(in srgb,var(--ll),transparent 12%);border-radius:999px;padding:4px 12px;min-height:28px;line-height:1.3;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .2s,color .2s,background-color .2s}
+.mirror-cam:hover{border-color:var(--accent);color:var(--accent)}
+.mirror-dot{width:6px;height:6px;border-radius:50%;background:var(--ts);flex:none}
+.hero-mirror.is-live .mirror-cam{border-color:color-mix(in srgb,var(--accent),transparent 35%);color:var(--accent)}
+.hero-mirror.is-live .mirror-dot{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.hero-mirror.is-live .mirror-label,.hero-mirror.is-live .mirror-cam{color:#ece5da;background:rgba(22,19,15,.62);border-color:rgba(236,229,218,.18)}
+@media(pointer:coarse){.mirror-cam{padding:10px 14px;margin:-6px 0}}
+@media(max-width:859px){
+  .hero-grid{grid-template-columns:1fr;gap:32px}
+  .hero-mirror{max-width:360px;aspect-ratio:16/10}
+  main>section.hero{height:auto}
+}
 </style>
 </head>
 <body>
@@ -378,29 +400,42 @@ main.c{max-width:960px}
 
 <!-- ── Hero ── -->
 <section class="hero">
-  <h1>Andrei Filatov</h1>
-  <p class="hero-role"><strong>Member of Technical Staff at Krea</strong></p>
-  <p class="hero-desc">I work on generative computer vision. Before Krea: <a href="https://kandinskylab.ai/" target="_blank" rel="noreferrer">Kandinsky Labs</a>, <a href="https://vilab.epfl.ch/" target="_blank" rel="noreferrer">VILAB, EPFL</a> and the <a href="https://research.samsung.com/aicenter_moscow" target="_blank" rel="noreferrer">Samsung AI Center</a>, six years across generative models, computer vision, NLP and meta-learning. I teach a deep learning course and write long-reads about ML, GPUs and inference.</p>
-  <p class="hero-note" id="contact">Happy to help with a consultation, or just write to talk: <a href="mailto:filatovandreiv@gmail.com">email</a> or <a href="https://t.me/anvilarth" target="_blank" rel="noreferrer">Telegram</a>.</p>
-  <div class="hero-actions">
-    <a href="https://drive.google.com/file/d/1_yudui9m5TRWGtD9XvKc7eTBAn0hblvv/view?usp=sharing" target="_blank" rel="noreferrer" class="btn">Resume</a>
-    <div class="social-links">
-    <a href="https://github.com/anvilarth" target="_blank" rel="noreferrer me" aria-label="GitHub">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-    </a>
-    <a href="https://www.linkedin.com/in/andrei-filatov" target="_blank" rel="noreferrer me" aria-label="LinkedIn">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-    </a>
-    <a href="https://x.com/anvilapex" target="_blank" rel="noreferrer me" aria-label="X (Twitter)">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-    </a>
-    <a href="https://scholar.google.com/citations?user=xRNTrdcAAAAJ&hl=en" target="_blank" rel="noreferrer me" aria-label="Google Scholar">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18v6.32L12 21l7-3.5v-6.32l2-1.09V16h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM7 15.5l5 2.5 5-2.5v-2.11l-5 2.5-5-2.5v2.11z"/></svg>
-    </a>
-    <a href="https://t.me/awesome_dl" target="_blank" rel="noreferrer me" aria-label="Telegram channel" title="Telegram channel">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-    </a>
-  </div>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <h1>Andrei Filatov</h1>
+      <p class="hero-role"><strong>Member of Technical Staff at Krea</strong></p>
+      <p class="hero-desc">I work on generative computer vision. Before Krea: <a href="https://kandinskylab.ai/" target="_blank" rel="noreferrer">Kandinsky Labs</a>, <a href="https://vilab.epfl.ch/" target="_blank" rel="noreferrer">VILAB, EPFL</a> and the <a href="https://research.samsung.com/aicenter_moscow" target="_blank" rel="noreferrer">Samsung AI Center</a>, six years across generative models, computer vision, NLP and meta-learning. I teach a deep learning course and write long-reads about ML, GPUs and inference.</p>
+      <p class="hero-note" id="contact">Happy to help with a consultation, or just write to talk: <a href="mailto:filatovandreiv@gmail.com">email</a> or <a href="https://t.me/anvilarth" target="_blank" rel="noreferrer">Telegram</a>.</p>
+      <div class="hero-actions">
+        <a href="https://drive.google.com/file/d/1_yudui9m5TRWGtD9XvKc7eTBAn0hblvv/view?usp=sharing" target="_blank" rel="noreferrer" class="btn">Resume</a>
+        <div class="social-links">
+        <a href="https://github.com/anvilarth" target="_blank" rel="noreferrer me" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/andrei-filatov" target="_blank" rel="noreferrer me" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+        <a href="https://x.com/anvilapex" target="_blank" rel="noreferrer me" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="https://scholar.google.com/citations?user=xRNTrdcAAAAJ&hl=en" target="_blank" rel="noreferrer me" aria-label="Google Scholar">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18v6.32L12 21l7-3.5v-6.32l2-1.09V16h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM7 15.5l5 2.5 5-2.5v-2.11l-5 2.5-5-2.5v2.11z"/></svg>
+        </a>
+        <a href="https://t.me/awesome_dl" target="_blank" rel="noreferrer me" aria-label="Telegram channel" title="Telegram channel">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        </a>
+      </div>
+      </div>
+    </div>
+    <figure class="hero-mirror" aria-label="Interactive wave mirror of time">
+      <canvas id="wave-mirror" width="480" height="600" aria-label="Move cursor across the frame to ripple time"></canvas>
+      <div class="mirror-bar">
+        <span class="mirror-label" id="mirror-label">Wave mirror</span>
+        <button class="mirror-cam" id="mirror-cam" type="button" aria-pressed="false" title="Use local webcam as mirror input (stays in browser)">
+          <span class="mirror-dot" aria-hidden="true"></span><span>Camera</span>
+        </button>
+      </div>
+    </figure>
   </div>
 </section>
 
@@ -451,6 +486,7 @@ main.c{max-width:960px}
 
 </main>
 <script type="module" src="moments/moments.js"></script>
+<script defer src="wave-mirror.js"></script>
 
 <footer>
   <div class="c">
