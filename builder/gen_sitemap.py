@@ -35,6 +35,7 @@ BASE_PAGES = [
     ("blog.html",                      "blog.html",                     "0.8"),
     ("projects.html",                  "projects.html",                 "0.8"),
     ("realtime-video-calculator.html", "realtime-video-calculator.html","0.7"),
+    ("smolensk/index.html",            "smolensk/",                     "0.7"),
 ]
 if not (ROOT / 'posts/dedup/DRAFT').exists():
     BASE_PAGES.append(('dedup.html', 'dedup.html', '0.9'))

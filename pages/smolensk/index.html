@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Смоленск 1:1 — виртуальный город в 3D</title>
+<meta name="description" content="Интерактивный 3D-Смоленск в масштабе 1:1 прямо в браузере: 9 471 дом из OpenStreetMap, реальный рельеф холмов, Успенский собор, крепостная стена, Днепр и кинотур.">
+<link rel="canonical" href="https://anvilarth.github.io/smolensk/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Смоленск 1:1 — виртуальный город в 3D">
+<meta property="og:description" content="9 471 дом, Соборная гора, Успенский собор, крепостная стена и Днепр в масштабе 1:1 прямо в браузере.">
+<meta property="og:url" content="https://anvilarth.github.io/smolensk/">
+<meta property="og:image" content="https://anvilarth.github.io/smolensk/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Смоленск 1:1 — виртуальный город в 3D">
+<meta name="twitter:description" content="9 471 дом, Соборная гора, Успенский собор, крепостная стена и Днепр в масштабе 1:1 прямо в браузере.">
+<meta name="twitter:image" content="https://anvilarth.github.io/smolensk/cover.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233b8c79'/%3E%3Cpath d='M16 4l4 8h-8z' fill='%23f5c654'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#191d24;color:#f5f2eb;font:500 14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+.glass{background:rgba(16,19,24,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:12px}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a3548,#141820);z-index:20;transition:opacity .6s}
+#load.off{opacity:0;pointer-events:none}
+.lbox{width:min(360px,86vw);text-align:center}
+.lbox h1{margin:0 0 8px;font-size:28px;letter-spacing:-.03em;font-weight:600}
+.lbox p{margin:0 0 18px;color:#b7bec8;font-size:14px}
+.track{height:4px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+#bar{height:100%;width:4%;background:linear-gradient(90deg,#f0a462,#ffe0a6);transition:width .15s}
+
+#top,#bot{position:fixed;left:16px;right:16px;z-index:10;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;opacity:0;pointer-events:none;transition:opacity .45s}
+#top{top:16px}
+#bot{bottom:16px;align-items:flex-end}
+body.play #top,body.play #bot{opacity:1}
+body.play #top>*,body.play #bot>*{pointer-events:auto}
+body.clean #top,body.clean #quick,body.clean #hint,body.clean #osm{opacity:0!important;transition:none!important;pointer-events:none!important}
+
+#search{position:relative;width:clamp(210px,20vw,310px)}
+#q{width:100%;height:40px;padding:0 14px;-webkit-user-select:text;user-select:text}
+#q::placeholder{color:#b4bcc6}
+#res{display:none;margin-top:6px;padding:6px;max-height:52vh;overflow:auto}
+#res.on{display:block}
+#res button{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:8px}
+#res button:hover{background:rgba(255,255,255,.13)}
+#res i{display:block;padding:8px 10px;color:#b4bcc6;font-style:normal}
+
+.groups{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.seg{display:flex;gap:2px;padding:3px}
+.seg button{height:32px;padding:0 11px;border-radius:9px;white-space:nowrap;transition:background .15s,color .15s}
+.seg button:hover{background:rgba(255,255,255,.12)}
+.seg button.on{background:#f7f3eb;color:#15181e}
+#rec.on{background:#d94a38;color:#fff}
+
+.bleft{display:flex;flex-direction:column;gap:8px;max-width:min(460px,62vw)}
+#note{padding:12px 16px;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;pointer-events:none}
+#note.on{opacity:1;transform:none}
+#nt{font-size:18px;font-weight:600;letter-spacing:-.015em}
+#ns{font-size:13px;color:#d6d2c9;margin-top:2px}
+#hint{font-size:12px;color:rgba(245,242,235,.78);padding:6px 12px;align-self:flex-start}
+
+#quick{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:46vw}
+.pill{padding:7px 12px;border-radius:999px;background:rgba(16,19,24,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);font-size:13px;transition:background .15s,border-color .15s}
+.pill:hover{background:rgba(255,255,255,.18);border-color:rgba(255,220,165,.45)}
+
+#osm{position:fixed;right:16px;bottom:4px;font-size:11px;color:rgba(255,255,255,.55);z-index:5;display:flex;gap:10px}
+#osm a{color:inherit;text-decoration:none}
+#osm a:hover{color:#fff}
+@media(max-width:760px){#hint,#quick{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+
+<div id="load">
+  <div class="lbox">
+    <h1>Смоленск 1:1</h1>
+    <p id="st">Загружаю город...</p>
+    <div class="track"><div id="bar"></div></div>
+  </div>
+</div>
+
+<div id="top">
+  <div id="search">
+    <input id="q" class="glass" type="search" autocomplete="off" placeholder="Адрес, башня или собор...">
+    <div id="res" class="glass"></div>
+  </div>
+  <div class="groups">
+    <div class="seg glass">
+      <button data-mode="fly" class="on">Полёт</button>
+      <button data-mode="walk">Пешком</button>
+      <button data-mode="tour">Кинотур</button>
+    </div>
+    <div class="seg glass">
+      <button data-time="sunset" class="on">Закат</button>
+      <button data-time="day">День</button>
+      <button data-time="twilight">Сумерки</button>
+      <button data-time="night">Ночь</button>
+    </div>
+    <div class="seg glass">
+      <button data-weather="clear" class="on">Ясно</button>
+      <button data-weather="mist">Дымка</button>
+      <button data-weather="snow">Снег</button>
+    </div>
+    <div class="seg glass">
+      <button id="rec">Записать видео</button>
+    </div>
+  </div>
+</div>
+
+<div id="bot">
+  <div class="bleft">
+    <div id="note" class="glass">
+      <div id="nt">Успенский собор над Днепром</div>
+      <div id="ns">Закатный облёт Соборной горы, пяти золотых куполов и долины Днепра</div>
+    </div>
+    <div id="hint" class="glass">WASD — движение · Мышь — обзор · Space/Q — высота · Shift — быстрее · T — кинотур</div>
+  </div>
+  <div id="quick"></div>
+</div>
+
+<div id="osm">
+  <a href="https://anvilarth.github.io/">anvilarth.github.io</a>
+  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap · AWS Terrain</a>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
